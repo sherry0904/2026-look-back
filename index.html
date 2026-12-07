@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>2026 我們的環海公路旅行</title>
+  <style>
+    html, body { background: #0b1021; color: #f8fafc; margin: 0; }
+  </style>
+  <link rel="stylesheet" href="/src/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+</head>
+<body>
+  <!-- Portrait Mobile Prompt -->
+  <div class="rotate-overlay">
+    <div class="rotate-card">
+      <i data-lucide="smartphone" class="rotate-icon"></i>
+      <h2>請將手機橫放</h2>
+      <p>切換為橫向模式，一起開啟我們的 2026 環海公路旅行！</p>
+    </div>
+  </div>
+
+  <!-- Fullscreen Stage -->
+  <div class="viewport-shell" id="viewportShell">
+    <canvas id="webglCanvas"></canvas>
+
+    <!-- Persistent Top Glass HUD -->
+    <header class="top-hud">
+      <div class="hud-left">
+        <span class="hud-brand">OUR 2026 ROAD TRIP</span>
+        <span class="hud-pill" id="hudModePill">START</span>
+      </div>
+
+      <div class="hud-center" id="hudDynamicStats"></div>
+
+      <div class="hud-right">
+        <div class="album-counter" id="albumCounter">
+          <i data-lucide="book-open"></i>
+          <span>回憶冊 <strong id="albumCountVal">0</strong>/3</span>
+        </div>
+        <button class="hud-btn dev-toggle-btn" id="devToggleBtn" type="button" title="開發測試跳關">
+          <span>DEV 跳關</span>
+        </button>
+        <button class="hud-btn" id="soundBtn" type="button">
+          <i data-lucide="volume-2"></i>
+          <span>音效開</span>
+        </button>
+        <button class="hud-btn" id="resetBtn" type="button">
+          <i data-lucide="home"></i>
+          <span>重來</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- LAYER 0: TITLE OVERLAY -->
+    <div class="overlay-layer active" id="layerTitle">
+      <div class="title-glass-card">
+        <div class="eyebrow">2025.11 ➔ 2027.01 // 雙人年度旅程</div>
+        <h1>2026 <span class="c-cyan">環海公路</span><span class="c-pink">旅行</span></h1>
+        <p>坐上我們的敞篷小車，沿著這條海景公路重溫一年來一起走過的每個站點——終點站，還藏著一份 <strong>2027 的秘密約定</strong>。</p>
+        <button class="skew-cta" id="btnStart" type="button">
+          <span>▶ 繫好安全帶，出發！</span>
+        </button>
+        <div class="hint-line">左下角 ◀ ▶ 控制前進方向（電腦也可使用方向鍵 ← →）</div>
+      </div>
+    </div>
+
+    <!-- LAYER 1: HIGHWAY FLOATING COUPLE BANTER BUBBLE -->
+    <div class="overlay-layer" id="layerHighway">
+      <div class="car-speech-bubble speaker-a" id="carBubble">
+        <div class="bubble-who" id="bubbleWho">副駕駛座</div>
+        <div class="bubble-msg" id="bubbleMsg">按住左下角 ▶ 踩油門，出發囉！</div>
+        <button class="skew-cta small bubble-cta hidden" id="rpgEnterBtn" type="button">
+          <span>下車看看 ➔</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- LAYER 1.5: HORIZONTAL POLAROID KEEPSAKE POSTCARD -->
+    <div class="overlay-layer" id="layerShowcase">
+      <div class="keepsake-polaroid" id="keepsakeCard">
+        <div class="keepsake-photo-area">
+          <i data-lucide="camera"></i>
+          <span>（正式版這裡放你們當時的真實合照）</span>
+        </div>
+
+        <div class="keepsake-content-col">
+          <div class="keepsake-meta">
+            <span class="keepsake-date" id="keepsakeDate">2025.11 – 2026.01</span>
+            <h3 class="keepsake-title" id="keepsakeTitle">南港社宅新家</h3>
+          </div>
+          <div class="keepsake-badge hidden" id="keepsakeBadge"></div>
+          <p class="keepsake-quote" id="keepsakeQuote">
+            從中和五樓小套房搬到南港社宅，好多次都是第一次——一起選屋、丈量、買傢俱。花了很多錢，但也親手變成了我們一起建立起的模樣。
+          </p>
+          <button class="skew-cta small keepsake-btn" id="btnCollectMemory" type="button">
+            <span>收進 2026 回憶冊・繼續出發 ➔</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAYER 2: NANGANG ROOM CHOICE BAR -->
+    <div class="overlay-layer" id="layerRoom">
+      <div class="room-orbit-tip">
+        <i data-lucide="move-horizontal"></i>
+        <span>左右滑動畫面可轉動視角欣賞新家</span>
+      </div>
+
+      <div class="room-choice-dock">
+        <div class="dock-header">
+          <span class="dock-round" id="roomRoundTag">ROUND 1 / 3 // 客廳靈魂</span>
+          <span class="dock-question" id="roomQuestion">南港新家的沙發，要挑哪一款？</span>
+        </div>
+
+        <div class="dock-options">
+          <button class="opt-btn opt-a" id="roomOptA" type="button">
+            <span class="opt-badge">OPTION A · 務實派</span>
+            <strong id="roomTitleA">溫潤奶茶雙人沙發</strong>
+            <small id="roomCostA">荷包 -15% · 實用 +30%</small>
+          </button>
+
+          <div class="vs-chip">VS</div>
+
+          <button class="opt-btn opt-b" id="roomOptB" type="button">
+            <span class="opt-badge pink">OPTION B · 夢幻派</span>
+            <strong id="roomTitleB">奶油雲朵 L 型大沙發</strong>
+            <small id="roomCostB">荷包 -35% · 爽度 +40%</small>
+          </button>
+        </div>
+
+        <div class="dock-feedback" id="roomFeedback">點選一邊，馬上把傢俱搬進客廳！</div>
+
+        <div class="room-done-bar hidden" id="roomDoneBar">
+          <span>新家佈置完成！可以左右轉動欣賞一下，準備好就收進回憶冊吧～</span>
+          <button class="skew-cta small" id="btnRoomToKeepsake" type="button">
+            <span>打開這段回憶 ➔</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAYER 3: PMP 10-SECOND FOCUS CHALLENGE -->
+    <div class="overlay-layer" id="layerPmp">
+      <div class="pmp-brief-card" id="pmpBriefCard">
+        <div class="eyebrow">2026.02 – 2026.04 // 下班後的書桌生存戰</div>
+        <h2>接住藍色「+咖啡 / +刷題」，閃開紅色「✕加班 / ✕瞌睡」！</h2>
+        <p>假日上課、平日還要開讀書會刷題——用左下角 ◀ ▶ 移動發光托盤，撐過這 15 秒！</p>
+        <button class="skew-cta" id="btnStartPmp" type="button">
+          <span>開始挑戰！</span>
+        </button>
+      </div>
+
+      <!-- 3-2-1 Countdown & End-of-Round Score Result Banner -->
+      <div class="pmp-countdown hidden" id="pmpCountdown">3</div>
+      <div class="pmp-result-card hidden" id="pmpResultCard">
+        <div class="eyebrow">TIME'S UP // 挑戰結算</div>
+        <div class="result-score-row">
+          <span class="result-score-num" id="pmpFinalScore">120</span>
+          <span class="result-score-unit">專注分</span>
+        </div>
+        <div class="result-rank" id="pmpFinalRank">稱號：時間管理大師</div>
+        <button class="skew-cta small" id="btnPmpToKeepsake" type="button">
+          <span>打開這段回憶 ➔</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- LAYER 3.5: 2026.08 AUGUST GUARDIAN NIGHT (DIRECT-ON-SCENE INTERACTIVE) -->
+    <div class="overlay-layer" id="layerAugust">
+      <!-- Floating 3D-tracked interactive hotspot anchored above the active object -->
+      <button class="aug-hotspot-btn hidden" id="augHotspot" type="button">
+        <span class="aug-hotspot-fill" id="augHotspotFill"></span>
+        <span class="aug-hotspot-text" id="augHotspotText">切蛋糕慶生！</span>
+      </button>
+
+      <!-- Slim unobtrusive bottom 1-line subtitle bar (keeps 100% of the island visible) -->
+      <div class="aug-subtitle-bar" id="augSubtitleBar">
+        <span class="aug-clock-pill" id="augClock">22:30</span>
+        <p class="aug-caption" id="augCaption">八月底的慶生夜，先點一下蛋糕一起切蛋糕吧！</p>
+        <button class="skew-cta small hidden" id="btnAugToKeepsake" type="button">
+          <span>打開這段回憶 ➔</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- LAYER 4: 2027 CHOREOGRAPHED FINALE RITUAL -->
+    <div class="overlay-layer" id="layerFinale">
+      <!-- Step A: Wax-Sealed Navy & Gold Envelope with Real 3D Flap & Sliding Letter -->
+      <div class="envelope-stage" id="finaleStepEnvelope">
+        <div class="sealed-envelope" id="sealedEnvelope">
+          <div class="env-letter-sheet" id="envLetterSheet">
+            <span class="letter-mini-tag">2027.01 // SECRET MISSION</span>
+            <strong>《2027 雙人秘密約會企劃書》</strong>
+          </div>
+          <div class="env-flap" id="envFlap"></div>
+          <div class="env-pocket"></div>
+          <div class="env-to">致：一起走過 2026 的我們</div>
+          <button class="wax-seal-btn" id="btnOpenEnvelope" type="button">
+            <span class="seal-year">2027</span>
+            <span class="seal-hint">點我拆封</span>
+          </button>
+          <div class="env-sub">一封來自 2026 終點站的秘密企劃信</div>
+        </div>
+      </div>
+
+      <!-- Step B & C: Staggered Reveal Contract + 2s Hold-to-Stamp + Real-World Prompt -->
+      <div class="finale-glass-card hidden" id="finaleStepContract">
+        <div class="approved-stamp hidden" id="approvedStamp">約定生效 · NO.2027-001</div>
+
+        <div class="eyebrow">2027.01 // 給彼此的新年約定</div>
+        <h2>《2027 雙人秘密約會企劃書》</h2>
+
+        <div class="ticket-stats">
+          <div class="t-box reveal-step s1">
+            <span>總企劃經費</span>
+            <strong class="c-yellow">NT$ 10,000</strong>
+          </div>
+          <div class="t-box reveal-step s2">
+            <span>各自自由運用</span>
+            <strong class="c-cyan">NT$ 5,000 / 人</strong>
+          </div>
+          <div class="t-box reveal-step s3">
+            <span>秘密籌備期限</span>
+            <strong class="c-pink">3 個月內</strong>
+          </div>
+        </div>
+
+        <p class="ticket-copy reveal-step s4">
+          2027 的開場，換我們各自秘密為對方策劃一場專屬約會——想做的事、體驗活動或半日行程，全權由策劃人自由發揮，給對方最意想不到的驚喜！
+        </p>
+
+        <!-- Hold 2s to Stamp Area -->
+        <div class="hold-stamp-wrap" id="holdStampWrap">
+          <button class="hold-stamp-btn" id="btnHoldStamp" type="button">
+            <svg class="hold-ring-svg" viewBox="0 0 64 64">
+              <circle class="ring-bg" cx="32" cy="32" r="28" />
+              <circle class="ring-prog" id="holdRingProg" cx="32" cy="32" r="28" />
+            </svg>
+            <span class="hold-label">長按 2 秒<br/>蓋章生效</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step C: Full-Sky 3D Fireworks + Spacious Side-by-Side Hero Photo & Celebration Card -->
+      <div class="celebration-overlay hidden" id="realworldCallout">
+        <div class="celebration-stage-row">
+          <!-- Large Radiant Couple Photo Medallion -->
+          <div class="portal-photo-medallion" id="portalPhotoSlot">
+            <i data-lucide="heart"></i>
+            <span>2026 最喜歡的一張合照</span>
+            <small>（正式版放上你們的專屬合照）</small>
+          </div>
+
+          <!-- Right: Stamp + Warm Cream-Gold Celebration Card -->
+          <div class="celebration-right-col">
+            <div class="celebration-top-stamp">約定生效 · NO.2027-001</div>
+            <div class="celebration-ribbon">
+              <div class="rw-title">2027 秘密約會企劃正式啟動！</div>
+              <p class="rw-text">
+                請現在抬起頭，對身旁的「企劃主辦人」說出通關密語 <strong class="rw-pass">「2027 請多指教！」</strong>，領取你的 <strong>NT$ 5,000 實體約會啟動資金</strong>！
+              </p>
+              <button class="hud-btn finale-back-btn" id="btnBackToHighway" type="button">
+                <span>↻ 回到海景公路重溫</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEV Quick Stage Jumper (Drops car on highway right before each island's road banter!) -->
+    <div class="dev-jump-bar hidden" id="devJumpBar">
+      <span class="dev-label">切至路段：</span>
+      <button class="dev-chip" data-jump="room" type="button">第1段・往南港</button>
+      <button class="dev-chip" data-jump="pmp" type="button">第2段・往PMP</button>
+      <button class="dev-chip" data-jump="august" type="button">第3段・往八月</button>
+      <button class="dev-chip" data-jump="finale" type="button">終點段・往2027</button>
+    </div>
+
+    <!-- Floating Hit Feedback & Screen Flash -->
+    <div class="hit-flash" id="hitFlash"></div>
+    <div class="fx-pop-layer" id="fxPopLayer"></div>
+
+    <!-- Shared Handheld Left-Thumb D-Pad -->
+    <div class="dpad-cluster hidden" id="dpadCluster">
+      <button class="dpad-btn" id="padLeft" type="button" aria-label="向左">
+        <i data-lucide="chevron-left"></i>
+      </button>
+      <button class="dpad-btn" id="padRight" type="button" aria-label="向右">
+        <i data-lucide="chevron-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
