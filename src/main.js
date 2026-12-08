@@ -47,6 +47,8 @@ const layers = {
   room: document.getElementById("layerRoom"),
   pmp: document.getElementById("layerPmp"),
   august: document.getElementById("layerAugust"),
+  jeju: document.getElementById("layerJeju"),
+  cozy: document.getElementById("layerCozy"),
   finale: document.getElementById("layerFinale"),
 };
 
@@ -67,7 +69,9 @@ function updateAlbumCounter(animate = false) {
   const count =
     (world.cleared.room ? 1 : 0) +
     (world.cleared.pmp ? 1 : 0) +
-    (world.cleared.august ? 1 : 0);
+    (world.cleared.august ? 1 : 0) +
+    (world.cleared.jeju ? 1 : 0) +
+    (world.cleared.cozy ? 1 : 0);
   albumCountVal.textContent = String(count);
   if (animate) {
     albumCounter.classList.remove("pop");
@@ -159,8 +163,12 @@ const ROAD_BANTER = [
   { id: "near-pmp", min: 22.8, max: 26.4, who: "副駕駛座", speaker: "b", text: "醒醒！你忘記二月底剛報名什麼了嗎？假日學生開學囉！" },
   { id: "sunset", min: 34.0, max: 38.5, who: "副駕駛座", speaker: "b", text: "對了，八月底提前幫我慶生那晚⋯⋯我們這輩子應該都忘不掉吧？" },
   { id: "near-august", min: 41.0, max: 44.6, who: "駕駛座", speaker: "a", text: "嗚嗚，本來想提前幫你過九月生日，結果變成了急診室兩日遊⋯⋯" },
-  { id: "after-august", min: 52.0, max: 56.5, who: "副駕駛座", speaker: "b", text: "呼，能平安健康走過這一年，真的好幸福喔。" },
-  { id: "near-2027", min: 58.8, max: 62.6, who: "駕駛座", speaker: "a", text: "天色暗下來了，前面亮亮的那裡是 2027 嗎？" },
+  { id: "after-august", min: 52.0, max: 56.2, who: "副駕駛座", speaker: "b", text: "康復後九月飛去濟州島，六天都是超幸運的好天氣！" },
+  { id: "near-jeju", min: 59.0, max: 62.6, who: "駕駛座", speaker: "a", text: "欸我第一次在國外開車，後面還載著妳兩個妹妹，手心有點冒汗欸⋯⋯" },
+  { id: "after-jeju", min: 70.0, max: 74.2, who: "副駕駛座", speaker: "b", text: "這次跟妹妹們兜風超開心，但我偷偷期待下次只有我們兩個人出國的那天！" },
+  { id: "near-cozy", min: 76.8, max: 80.5, who: "駕駛座", speaker: "a", text: "回到台北後工作又一路忙到年底了⋯⋯前面亮著暖燈的是我們家客廳嗎？" },
+  { id: "after-cozy", min: 88.2, max: 92.2, who: "副駕駛座", speaker: "b", text: "說好囉，2027 的行事曆要幫我留空位！" },
+  { id: "near-2027", min: 94.8, max: 98.6, who: "駕駛座", speaker: "a", text: "天色暗下來了，前面亮亮的那裡是 2027 嗎？" },
 ];
 
 function setBubbleContent(speaker, whoLabel, msgText, btnLabel = null) {
@@ -270,6 +278,10 @@ function triggerEnterLandmark() {
     enterPmpDesk();
   } else if (currentLandmark.id === "august") {
     enterAugustIsland();
+  } else if (currentLandmark.id === "jeju") {
+    enterJejuRace();
+  } else if (currentLandmark.id === "cozy") {
+    enterCozyIsland();
   } else if (currentLandmark.id === "finale") {
     enterFinaleRitual();
   }
@@ -872,6 +884,314 @@ btnAugToKeepsake.addEventListener("click", () => {
 });
 
 /* =========================================
+   STAGE 4: 2026.09.12-09.17 JEJU ISLAND 9.81 MARIO-KART RACING
+========================================= */
+const jejuBriefCard = document.getElementById("jejuBriefCard");
+const jejuCountdown = document.getElementById("jejuCountdown");
+const jejuResultCard = document.getElementById("jejuResultCard");
+const jejuFinalScore = document.getElementById("jejuFinalScore");
+const jejuFinalUnit = document.getElementById("jejuFinalUnit");
+const jejuFinalRank = document.getElementById("jejuFinalRank");
+const btnStartJeju = document.getElementById("btnStartJeju");
+const btnJejuToKeepsake = document.getElementById("btnJejuToKeepsake");
+
+let lastJejuCountdown = 4;
+let lastJejuSummary = "";
+
+function formatPlace(rank) {
+  if (rank === 1) return "1st";
+  if (rank === 2) return "2nd";
+  if (rank === 3) return "3rd";
+  return "4th";
+}
+
+function getJejuTitle(rank) {
+  if (rank === 1) return "9.81 濟州冠軍車神";
+  if (rank === 2) return "海風飆速王牌司機";
+  return "佛系看海兜風王";
+}
+
+function updateJejuHud(timeLeft, coins, rank) {
+  hudDynamicStats.innerHTML = `<span class="stat-chip yellow">${formatPlace(rank)} · ${timeLeft.toFixed(1)}s</span>`;
+
+  if (timeLeft > 0 && timeLeft <= 3.0) {
+    const sec = Math.ceil(timeLeft);
+    if (sec !== lastJejuCountdown) {
+      lastJejuCountdown = sec;
+      jejuCountdown.textContent = String(sec);
+      jejuCountdown.classList.remove("hidden", "count-pop");
+      void jejuCountdown.offsetWidth;
+      jejuCountdown.classList.add("count-pop");
+      playSfx("pop");
+    }
+  } else {
+    jejuCountdown.classList.add("hidden");
+  }
+}
+
+function triggerJejuHitFx(kind, label) {
+  const isGood = kind !== "bad";
+  hitFlash.classList.remove("good", "bad");
+  void hitFlash.offsetWidth;
+  hitFlash.classList.add(isGood ? "good" : "bad");
+  if (hitFlashTimer) clearTimeout(hitFlashTimer);
+  hitFlashTimer = setTimeout(() => hitFlash.classList.remove("good", "bad"), 160);
+
+  const pos = world.getJejuVanScreenPos();
+  const el = document.createElement("div");
+  el.className = `fx-pop ${isGood ? "good" : "bad"}`;
+  el.style.left = `${Math.max(80, Math.min(window.innerWidth - 80, pos.x))}px`;
+  el.style.top = `${Math.max(70, Math.min(window.innerHeight - 90, pos.y))}px`;
+  el.textContent = label;
+  fxPopLayer.appendChild(el);
+  setTimeout(() => el.remove(), 680);
+}
+
+let jejuStartTimers = [];
+
+function clearJejuStartTimers() {
+  jejuStartTimers.forEach((id) => clearTimeout(id));
+  jejuStartTimers = [];
+}
+
+function enterJejuRace() {
+  clearJejuStartTimers();
+  lastJejuCountdown = 4;
+  jejuBriefCard.classList.remove("hidden");
+  jejuCountdown.classList.add("hidden");
+  jejuResultCard.classList.add("hidden");
+  updateJejuHud(18.0, 0, 4);
+  setLayer("jeju", "2026.09", true);
+  world.flyToJejuRace();
+}
+
+btnStartJeju.addEventListener("click", () => {
+  clearJejuStartTimers();
+  playSfx("click");
+  jejuBriefCard.classList.add("hidden");
+  world.prepJejuStartingGrid();
+
+  // Real Mario-Kart 3 -> 2 -> 1 -> GO! countdown sequence!
+  const steps = [
+    { text: "3", sfx: "pop", delay: 0 },
+    { text: "2", sfx: "pop", delay: 720 },
+    { text: "1", sfx: "pop", delay: 1440 },
+    { text: "GO!", sfx: "start", delay: 2160, launch: true },
+  ];
+
+  steps.forEach((st) => {
+    const id = setTimeout(() => {
+      if (!layers.jeju.classList.contains("active")) return;
+      jejuCountdown.textContent = st.text;
+      jejuCountdown.classList.remove("hidden", "count-pop");
+      void jejuCountdown.offsetWidth;
+      jejuCountdown.classList.add("count-pop");
+      playSfx(st.sfx);
+
+      if (st.launch) {
+        startBgm("jeju");
+        world.startJejuRace({
+          onUpdate: (t, c, r) => updateJejuHud(t, c, r),
+          onHit: (kind, label) => {
+            triggerJejuHitFx(kind, label);
+            if (kind === "boost" || kind === "overtake") playSfx("clear");
+            else if (kind === "coin") playSfx("good");
+            else {
+              playSfx("bad");
+              shakeScreen();
+            }
+          },
+          onFinish: (finalRank, finalCoins) => {
+            playSfx("clear");
+            jejuCountdown.classList.add("hidden");
+            const title = getJejuTitle(finalRank);
+            const place = formatPlace(finalRank);
+            lastJejuSummary = `9.81 賽道：${place} ・ 金幣 ${finalCoins} ・ ${title}`;
+            jejuFinalScore.textContent = place;
+            jejuFinalUnit.textContent = `名 ・ 金幣 ${finalCoins}`;
+            jejuFinalRank.textContent = `獲得稱號：${title}`;
+            jejuResultCard.classList.remove("hidden");
+            dpadCluster.classList.add("hidden");
+            world.cleared.jeju = true;
+          },
+        });
+        const hideId = setTimeout(() => {
+          if (world.jejuTimeLeft > 3.5) jejuCountdown.classList.add("hidden");
+        }, 650);
+        jejuStartTimers.push(hideId);
+      }
+    }, st.delay);
+    jejuStartTimers.push(id);
+  });
+});
+
+btnJejuToKeepsake.addEventListener("click", () => {
+  playSfx("click");
+  jejuResultCard.classList.add("hidden");
+  openMemoryShowcase(
+    "jeju",
+    "2026.09.12 – 09.17",
+    "濟州島海風自駕",
+    "我們第二次一起出國，也是你第一次在國外自駕。六天都是最幸運的好天氣，藍天、海風，還有怎麼玩都很自在的節奏。謝謝你載著我跟妹妹們玩得這麼盡興，我也偷偷期待，下一次只有我們兩個人出國旅行的那天。",
+    lastJejuSummary
+  );
+});
+
+/* =========================================
+   STAGE 5: 2026.10-12 COZY LIVING ROOM (一個人的客廳，兩個人的燈)
+========================================= */
+const cozyDock = document.getElementById("cozyDock");
+const cozyZonePill = document.getElementById("cozyZonePill");
+const cozyStoryText = document.getElementById("cozyStoryText");
+const cozyBeat1Row = document.getElementById("cozyBeat1Row");
+const btnCozyOvertime = document.getElementById("btnCozyOvertime");
+const btnCozyComeHome = document.getElementById("btnCozyComeHome");
+const cozyBeat2Row = document.getElementById("cozyBeat2Row");
+const cozyBeat3Row = document.getElementById("cozyBeat3Row");
+const btnCozyToKeepsake = document.getElementById("btnCozyToKeepsake");
+const cozyMomentBtns = document.querySelectorAll(".cozy-moment-btn");
+
+const COZY_MOMENT_DATA = {
+  cook: {
+    pop: "新料理上桌！",
+    caption: "一起在廚房手忙腳亂挑戰沒做過的菜，端上桌的瞬間超有成就感！",
+  },
+  drama: {
+    pop: "窩沙發追劇中～",
+    caption: "吃飽一起窩在客廳沙發追劇，就算什麼都不做也覺得好舒服。",
+  },
+  goodnight: {
+    pop: "我愛你，晚安",
+    caption: "每天睡前一定要說的那句「我愛你」跟「晚安」，是我最安心的時刻。",
+  },
+};
+
+let cozyLitSet = new Set();
+let cozyOvertimeTries = 0;
+
+function spawnCozyPop(text) {
+  const pos = world.getCozyScreenPos();
+  const el = document.createElement("div");
+  el.className = "fx-pop good";
+  el.style.left = `${Math.max(90, Math.min(window.innerWidth - 90, pos.x))}px`;
+  el.style.top = `${Math.max(72, Math.min(window.innerHeight - 135, pos.y))}px`;
+  el.textContent = text;
+  fxPopLayer.appendChild(el);
+  setTimeout(() => el.remove(), 850);
+}
+
+function enterCozyIsland() {
+  startBgm("night");
+  playSfx("click");
+  cozyLitSet.clear();
+  cozyOvertimeTries = 0;
+  cozyDock.classList.remove("is-dawn");
+  cozyZonePill.textContent = "2026.10 – 12 · 加班夜";
+  cozyStoryText.textContent =
+    "今年你工作真的好忙，平日加班、週末有時也在忙。偶爾自己待在客廳，會覺得家裡有點太安靜、有點想你。";
+  btnCozyOvertime.disabled = false;
+  btnCozyOvertime.textContent = "再加班一下，把這個改完⋯⋯";
+  cozyBeat1Row.classList.remove("hidden");
+  cozyBeat2Row.classList.add("hidden");
+  cozyBeat3Row.classList.add("hidden");
+  cozyMomentBtns.forEach((b) => {
+    b.classList.remove("lit");
+    b.disabled = false;
+  });
+  hudDynamicStats.innerHTML = `<span class="stat-chip cyan">微光 0/3</span>`;
+  setLayer("cozy", "2026.10–12", false);
+  world.flyToCozyIsland();
+}
+
+btnCozyOvertime.addEventListener("click", () => {
+  if (cozyOvertimeTries >= 3) return;
+  cozyOvertimeTries += 1;
+  playSfx("pop");
+  world.playCozyOvertimeAnim(cozyOvertimeTries);
+
+  const steps = [
+    {
+      pill: "週五 22:30 · 還在改",
+      pop: "再十分鐘就好⋯",
+      story: "「再十分鐘就改完！」結果一抬頭已經快半夜了，客廳還是靜悄悄的⋯⋯",
+      nextBtn: "星期六再趕一下進度⋯⋯",
+    },
+    {
+      pill: "週六 16:00 · 加班中",
+      pop: "電力剩 10%！",
+      story: "連星期六也還在忙，電力只剩 10% 了啦，要不要先關電腦回家充電？",
+      nextBtn: "星期日再撐一下？",
+    },
+    {
+      pill: "週日 · 電力歸零！",
+      pop: "沒電了啦！！",
+      story: "沒電了啦！強制下班——快點關掉加班燈，回客廳充電比較重要！",
+      nextBtn: "電力歸零，強制下班！",
+    },
+  ];
+  const st = steps[cozyOvertimeTries - 1];
+  cozyZonePill.textContent = st.pill;
+  cozyStoryText.textContent = st.story;
+  btnCozyOvertime.textContent = st.nextBtn;
+  spawnCozyPop(st.pop);
+  if (cozyOvertimeTries >= 3) {
+    btnCozyOvertime.disabled = true;
+    playSfx("bad");
+    shakeScreen();
+  }
+});
+
+btnCozyComeHome.addEventListener("click", () => {
+  playSfx("good");
+  world.setCozySceneStage("come-home");
+  spawnCozyPop("我回來啦！");
+  cozyZonePill.textContent = "回到客廳 · 兩個人的燈";
+  cozyStoryText.textContent = "但只要你一回到家，客廳就會瞬間變得很熱鬧、很可愛。";
+  cozyBeat1Row.classList.add("hidden");
+  cozyBeat2Row.classList.remove("hidden");
+});
+
+cozyMomentBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const key = btn.dataset.moment;
+    const info = COZY_MOMENT_DATA[key];
+    if (!info) return;
+
+    cozyLitSet.add(key);
+    btn.classList.add("lit");
+    world.setCozySceneStage(key);
+    world.setCozyWarmthLevel(1 + cozyLitSet.size);
+    playSfx(key === "goodnight" ? "breathe" : "good");
+    spawnCozyPop(info.pop);
+    cozyStoryText.textContent = info.caption;
+    hudDynamicStats.innerHTML = `<span class="stat-chip yellow">微光 ${cozyLitSet.size}/3</span>`;
+
+    if (cozyLitSet.size >= 3) {
+      world.cleared.cozy = true;
+      setTimeout(() => {
+        if (!layers.cozy.classList.contains("active")) return;
+        cozyDock.classList.add("is-dawn");
+        cozyZonePill.textContent = "2027 小約定";
+        cozyStoryText.textContent = "但只要你一回到家，客廳就會瞬間變得很熱鬧、很可愛。";
+        cozyBeat2Row.classList.add("hidden");
+        cozyBeat3Row.classList.remove("hidden");
+        playSfx("clear");
+      }, 950);
+    }
+  });
+});
+
+btnCozyToKeepsake.addEventListener("click", () => {
+  playSfx("click");
+  openMemoryShowcase(
+    "cozy",
+    "2026.10 – 2026.12",
+    "一個人的客廳，兩個人的燈",
+    "忙碌的這一年，偶爾一個人在客廳會覺得有點安靜；還好只要你回來，家裡就會馬上變得很暖、很可愛。2027 的行事曆，要先偷偷幫我留幾個空位喔！"
+  );
+});
+
+/* =========================================
    DEV STAGE JUMPER (FOR FAST TESTING)
 ========================================= */
 const devToggleBtn = document.getElementById("devToggleBtn");
@@ -886,6 +1206,8 @@ document.querySelectorAll(".dev-chip").forEach((chip) => {
   chip.addEventListener("click", () => {
     playSfx("click");
     world.stopPmpGame();
+    world.stopJejuRace();
+    clearJejuStartTimers();
     cancelAnimationFrame(augTrackAnimId);
     cancelAnimationFrame(augHoldAnimId);
     devJumpBar.classList.add("hidden");
@@ -893,21 +1215,29 @@ document.querySelectorAll(".dev-chip").forEach((chip) => {
     const target = chip.dataset.jump;
 
     if (target === "room") {
-      world.cleared = { room: false, pmp: false, august: false };
+      world.cleared = { room: false, pmp: false, august: false, jeju: false, cozy: false };
       world.truckX = 0;
       world.truck.position.x = 0;
     } else if (target === "pmp") {
-      world.cleared = { room: true, pmp: false, august: false };
+      world.cleared = { room: true, pmp: false, august: false, jeju: false, cozy: false };
       world.truckX = 15.2;
       world.truck.position.x = 15.2;
     } else if (target === "august") {
-      world.cleared = { room: true, pmp: true, august: false };
+      world.cleared = { room: true, pmp: true, august: false, jeju: false, cozy: false };
       world.truckX = 33.4;
       world.truck.position.x = 33.4;
-    } else if (target === "finale") {
-      world.cleared = { room: true, pmp: true, august: true };
+    } else if (target === "jeju") {
+      world.cleared = { room: true, pmp: true, august: true, jeju: false, cozy: false };
       world.truckX = 51.4;
       world.truck.position.x = 51.4;
+    } else if (target === "cozy") {
+      world.cleared = { room: true, pmp: true, august: true, jeju: true, cozy: false };
+      world.truckX = 69.4;
+      world.truck.position.x = 69.4;
+    } else if (target === "finale") {
+      world.cleared = { room: true, pmp: true, august: true, jeju: true, cozy: true };
+      world.truckX = 87.4;
+      world.truck.position.x = 87.4;
     }
 
     updateAlbumCounter(false);
@@ -1034,6 +1364,7 @@ document.getElementById("btnBackToHighway").addEventListener("click", () => {
 
 resetBtn.addEventListener("click", () => {
   playSfx("click");
+  clearJejuStartTimers();
   cancelAnimationFrame(holdAnimId);
   cancelAnimationFrame(augTrackAnimId);
   cancelAnimationFrame(augHoldAnimId);

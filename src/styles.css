@@ -626,8 +626,9 @@ html, body {
   text-align: left;
 }
 
-/* LAYER 3: PMP BRIEF */
-#layerPmp {
+/* LAYER 3 & 3.8: PMP BRIEF + JEJU 9.81 COASTAL RACING */
+#layerPmp,
+#layerJeju {
   align-items: center;
   justify-content: center;
   padding: 20px;
@@ -715,11 +716,34 @@ html, body {
   color: var(--yellow);
 }
 
-/* LAYER 3.5: 2026.08 AUGUST GUARDIAN NIGHT (READABLE COMPACT TWO-CHOICE DOCK) */
-#layerAugust {
+/* LAYER 3.5 & 3.9: AUGUST GUARDIAN NIGHT + COZY LIVING ROOM DOCK */
+#layerAugust,
+#layerCozy {
   align-items: flex-end;
   justify-content: center;
   padding: 46px 14px 10px;
+}
+
+.cozy-single-row {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.cozy-wide-btn {
+  width: 100%;
+}
+
+.cozy-moments-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.cozy-moment-btn.lit {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border-color: #f59e0b;
+  color: #92400e;
 }
 
 .aug-choice-dock {

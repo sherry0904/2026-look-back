@@ -37,12 +37,36 @@ export const LANDMARKS = [
     prompt: "那幾晚看你那麼不舒服真的超心疼，還好我們一起撐過來了。",
     btnText: "進入八月守護夜 ➔",
     clearedSpeaker: "A",
-    clearedPrompt: "平安健康真的最重要！按住 ▶ 一起開往 2027 吧～",
+    clearedPrompt: "平安健康真的最重要！康復後馬上飛去濟州島兜風吧，按住 ▶ 出發～",
+    clearedBtnText: null,
+  },
+  {
+    id: "jeju",
+    x: 66,
+    date: "2026.09.12 – 09.17",
+    title: "濟州島海風自駕",
+    speaker: "B",
+    prompt: "安啦！妹妹們都很乖跟著走～前面就是 9.81 賽道，踩油門出發囉！",
+    btnText: "進濟州島開跑 ➔",
+    clearedSpeaker: "A",
+    clearedPrompt: "濟州島真的超好玩！按住 ▶ 繼續往秋冬開吧～",
+    clearedBtnText: null,
+  },
+  {
+    id: "cozy",
+    x: 84,
+    date: "2026.10 – 2026.12",
+    title: "一個人的客廳，兩個人的燈",
+    speaker: "B",
+    prompt: "快到年底了，進來看看我們平常下班後的客廳吧！",
+    btnText: "走進我們的客廳 ➔",
+    clearedSpeaker: "A",
+    clearedPrompt: "2027 行事曆一定幫你留好位子！按住 ▶ 開往 2027 終點站吧～",
     clearedBtnText: null,
   },
   {
     id: "finale",
-    x: 66,
+    x: 102,
     date: "2027.01",
     title: "2027 新年啟程",
     speaker: "B",
@@ -56,11 +80,15 @@ const SKY_DAY = new THREE.Color(0x5ec2f2);
 const SKY_SUNSET = new THREE.Color(0xf4976c);
 const SKY_NIGHT = new THREE.Color(0x16224a);
 const SKY_DAWN = new THREE.Color(0xf8b195);
+const SKY_JEJU = new THREE.Color(0x38bdf8);
+const SKY_COZY = new THREE.Color(0x2b3a67);
 
 const OCEAN_DAY = new THREE.Color(0x1e88c9);
 const OCEAN_SUNSET = new THREE.Color(0x3d5a80);
 const OCEAN_NIGHT = new THREE.Color(0x0d1b38);
 const OCEAN_DAWN = new THREE.Color(0x4b89ac);
+const OCEAN_JEJU = new THREE.Color(0x06b6d4);
+const OCEAN_COZY = new THREE.Color(0x1b2a4e);
 
 const TEMP_SKY = new THREE.Color();
 const TEMP_OCEAN = new THREE.Color();
@@ -72,9 +100,22 @@ export class World3D {
     this.showcaseTargetId = null;
     this.truckX = 0;
     this.driveInput = { left: false, right: false };
-    this.cleared = { room: false, pmp: false, august: false };
+    this.cleared = { room: false, pmp: false, august: false, jeju: false, cozy: false };
     this.roomOrbitOffset = 0;
     this.augustDawnProgress = 0;
+
+    // 3D Jeju 9.81 Coastal Racing state
+    this.jejuActive = false;
+    this.jejuCarX = 0;
+    this.jejuSpeed = 16;
+    this.jejuBoostTimer = 0;
+    this.jejuTimeLeft = 18;
+    this.jejuScore = 0;
+    this.jejuSpawnTimer = 0;
+    this.jejuItems = [];
+    this.onJejuUpdate = null;
+    this.onJejuHit = null;
+    this.onJejuFinish = null;
 
     // 3D PMP mini-game state
     this.pmpActive = false;
@@ -151,9 +192,9 @@ export class World3D {
       roughness: 0.22,
       metalness: 0.15,
     });
-    const ocean = new THREE.Mesh(new THREE.PlaneGeometry(260, 180), this.oceanMat);
+    const ocean = new THREE.Mesh(new THREE.PlaneGeometry(390, 210), this.oceanMat);
     ocean.rotation.x = -Math.PI / 2;
-    ocean.position.set(24, -3.4, -20);
+    ocean.position.set(56, -3.4, -22);
     ocean.receiveShadow = true;
     this.scene.add(ocean);
 
@@ -223,6 +264,8 @@ export class World3D {
 
     for (let i = -2; i < 16; i++) {
       const bx = i * 4.6;
+      // Keep Jeju Island (x = 66) and beyond 100% open turquoise ocean with zero city buildings!
+      if (bx > 48) continue;
       const bh = 4.5 + ((i * 7) % 8);
       const bw = 2.4 + (i % 2) * 0.7;
       const bz = -19 - (i % 3) * 3.8;
@@ -244,21 +287,21 @@ export class World3D {
 
   buildHighway() {
     const roadGroup = new THREE.Group();
-    const roadLen = 136;
+    const roadLen = 192;
 
     // Elevated Coastal Bridge Asphalt Deck (extends well beyond left/right viewport edges)
     const asphalt = new THREE.Mesh(
       new RoundedBoxGeometry(roadLen, 0.5, 4.4, 2, 0.08),
       new THREE.MeshStandardMaterial({ color: 0x3b475c, roughness: 0.82 })
     );
-    asphalt.position.set(24, -0.25, 0);
+    asphalt.position.set(52, -0.25, 0);
     asphalt.receiveShadow = true;
     roadGroup.add(asphalt);
 
     // Crisp White Side Guardrails
     const railMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
     const railBack = new THREE.Mesh(new RoundedBoxGeometry(roadLen, 0.22, 0.16, 2, 0.04), railMat);
-    railBack.position.set(24, 0.12, -2.12);
+    railBack.position.set(52, 0.12, -2.12);
     railBack.castShadow = true;
     roadGroup.add(railBack);
 
@@ -268,7 +311,7 @@ export class World3D {
 
     // Warm Golden Lane Dashes
     const dashMat = new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.55 });
-    for (let dx = -38; dx <= 86; dx += 3.2) {
+    for (let dx = -38; dx <= 140; dx += 3.2) {
       const dash = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.025, 0.14), dashMat);
       dash.position.set(dx, 0.015, 0);
       roadGroup.add(dash);
@@ -277,7 +320,7 @@ export class World3D {
     // Bridge Support Pillars + Water Foam Rings
     const pillarMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 });
     const foamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
-    for (let px = -36; px <= 84; px += 8) {
+    for (let px = -36; px <= 136; px += 8) {
       const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.58, 4.0, 12), pillarMat);
       pillar.position.set(px, -2.2, 0);
       roadGroup.add(pillar);
@@ -293,12 +336,14 @@ export class World3D {
     const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x52b788, roughness: 0.78 });
     const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x74c69d, roughness: 0.78 });
 
-    for (let tx = -2; tx <= 72; tx += 7.5) {
+    for (let tx = -2; tx <= 114; tx += 7.5) {
       if (
         Math.abs(tx - 12) < 4.2 ||
         Math.abs(tx - 30) < 4.2 ||
         Math.abs(tx - 48) < 4.2 ||
-        Math.abs(tx - 66) < 4.2
+        Math.abs(tx - 66) < 4.2 ||
+        Math.abs(tx - 84) < 4.2 ||
+        Math.abs(tx - 102) < 4.2
       ) continue;
       const tree = new THREE.Group();
       tree.position.set(tx, 0, -2.6);
@@ -586,9 +631,15 @@ export class World3D {
     // 3. August Guardian Night Island at (48, 0, -6.8)
     this.buildAugustIsland(48, -6.8);
 
-    // 4. 2027 Golden New Year Portal Island at (66, 0, -5.8)
+    // 4. Jeju Island 9.81 Coastal Racing Island at (66, 0, -6.8)
+    this.buildJejuIsland(66, -6.8);
+
+    // 5. Cozy Living Room Island (一個人的客廳，兩個人的燈) at (84, 0, -6.8)
+    this.buildCozyIsland(84, -6.8);
+
+    // 6. 2027 Golden New Year Portal Island at (102, 0, -5.8)
     this.portalGroup = new THREE.Group();
-    this.portalGroup.position.set(66, 0, -5.8);
+    this.portalGroup.position.set(102, 0, -5.8);
 
     const portalBase = new THREE.Mesh(
       new THREE.CylinderGeometry(2.8, 3.2, 0.6, 28),
@@ -1296,6 +1347,877 @@ export class World3D {
     }
   }
 
+  /* =========================================
+     STAGE 4: 2026.09.12-09.17 JEJU ISLAND & 9.81 COASTAL RACING
+  ========================================= */
+  buildJejuIsland(cx, cz) {
+    this.jejuGroup = new THREE.Group();
+    this.jejuGroup.position.set(cx, 0, cz);
+
+    // 1. Lush Jeju Island Base (Black Basalt Coastal Rim + Bright Jeju Green Turf)
+    const basaltBase = new THREE.Mesh(
+      new RoundedBoxGeometry(7.8, 0.9, 6.2, 4, 0.2),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 })
+    );
+    basaltBase.position.y = -0.48;
+    basaltBase.receiveShadow = true;
+    this.jejuGroup.add(basaltBase);
+
+    const grassTop = new THREE.Mesh(
+      new RoundedBoxGeometry(7.3, 0.18, 5.7, 3, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0x52b788, roughness: 0.8 })
+    );
+    grassTop.position.y = 0.06;
+    grassTop.receiveShadow = true;
+    this.jejuGroup.add(grassTop);
+
+    // 2. Mini Seongsan Ilchulbong (城山日出峰) Volcanic Peak in the Scenic Distance!
+    const peakGroup = new THREE.Group();
+    peakGroup.position.set(5.4, -0.3, -24);
+    const peakBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.6, 4.4, 5.2, 10),
+      new THREE.MeshStandardMaterial({ color: 0x40916c, roughness: 0.88 })
+    );
+    peakBody.position.y = 2.6;
+    peakGroup.add(peakBody);
+    const peakRim = new THREE.Mesh(
+      new THREE.TorusGeometry(2.45, 0.35, 8, 12),
+      new THREE.MeshStandardMaterial({ color: 0x74c69d, roughness: 0.85 })
+    );
+    peakRim.rotation.x = Math.PI / 2;
+    peakRim.position.y = 5.15;
+    peakGroup.add(peakRim);
+    this.jejuGroup.add(peakGroup);
+
+    // 3. Pre-allocated Shared Mario-Kart Racing Geometries & Materials (Zero runtime GC / 60fps!)
+    this.jejuGeoCoin = new THREE.CylinderGeometry(0.36, 0.36, 0.1, 16);
+    this.jejuMatCoin = new THREE.MeshStandardMaterial({
+      color: 0xffd166,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.85,
+      metalness: 0.55,
+      roughness: 0.25,
+    });
+    // Pre-cached flat glowing Mario-Kart neon chevron boost strip texture (painted ONCE for 60fps!)
+    const boostCanvas = document.createElement("canvas");
+    boostCanvas.width = 128;
+    boostCanvas.height = 192;
+    const bg = boostCanvas.getContext("2d");
+    bg.clearRect(0, 0, 128, 192);
+    // Subtle translucent glowing strip backing
+    const grad = bg.createLinearGradient(0, 192, 0, 0);
+    grad.addColorStop(0, "rgba(16, 185, 129, 0.25)");
+    grad.addColorStop(0.5, "rgba(56, 189, 248, 0.45)");
+    grad.addColorStop(1, "rgba(250, 204, 21, 0.55)");
+    bg.fillStyle = grad;
+    bg.beginPath();
+    bg.roundRect(10, 6, 108, 180, 16);
+    bg.fill();
+    // 3 bold bright forward-pointing chevrons (>>> pointing up/-Z!)
+    const colors = ["#4ade80", "#38bdf8", "#fde047"];
+    [142, 92, 42].forEach((cy, idx) => {
+      bg.strokeStyle = colors[idx];
+      bg.lineWidth = 16;
+      bg.lineCap = "round";
+      bg.lineJoin = "round";
+      bg.beginPath();
+      bg.moveTo(26, cy + 26);
+      bg.lineTo(64, cy - 14);
+      bg.lineTo(102, cy + 26);
+      bg.stroke();
+    });
+    const boostTex = new THREE.CanvasTexture(boostCanvas);
+    boostTex.needsUpdate = true;
+
+    this.jejuGeoBoost = new THREE.PlaneGeometry(1.45, 2.2);
+    this.jejuMatBoost = new THREE.MeshBasicMaterial({
+      map: boostTex,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    });
+    this.jejuGeoCone = new THREE.ConeGeometry(0.38, 0.78, 10);
+    this.jejuMatCone = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.45 });
+    this.jejuGeoConeRing = new THREE.CylinderGeometry(0.18, 0.24, 0.16, 10);
+    this.jejuMatConeRing = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+    // 4. Jeju 9.81 Coastal Race Track (extends 44 units along -Z!)
+    this.jejuTrackLen = 44;
+    const trackDeck = new THREE.Mesh(
+      new RoundedBoxGeometry(5.6, 0.24, this.jejuTrackLen, 2, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.78 })
+    );
+    trackDeck.position.set(0, 0.12, -this.jejuTrackLen / 2 + 2.4);
+    trackDeck.receiveShadow = true;
+    this.jejuGroup.add(trackDeck);
+
+    // Red & White 9.81 Racing Curbs on Left & Right
+    const curbRed = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 });
+    const curbWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+    this.jejuScrollProps = [];
+    for (let i = 0; i < 22; i++) {
+      const zPos = 2.0 - i * 2.0;
+      const mat = i % 2 === 0 ? curbRed : curbWhite;
+      const cL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 1.85), mat);
+      cL.position.set(-2.92, 0.24, zPos);
+      const cR = cL.clone();
+      cR.position.x = 2.92;
+      this.jejuGroup.add(cL, cR);
+      this.jejuScrollProps.push(cL, cR);
+    }
+
+    // Scrolling White Lane Dashes (2 divider lines for 3 crisp lanes!)
+    const laneMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+    for (let i = 0; i < 15; i++) {
+      const zPos = 1.5 - i * 3.0;
+      [-0.95, 0.95].forEach((lx) => {
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 1.35), laneMat);
+        dash.position.set(lx, 0.25, zPos);
+        this.jejuGroup.add(dash);
+        this.jejuScrollProps.push(dash);
+      });
+    }
+
+    // Scrolling Seaside Jeju Scenery: Tangerine Trees + Coastal Wind Turbines!
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x8d5b4c, roughness: 0.85 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.8 });
+    const orangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.35 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+
+    this.jejuTurbineBlades = [];
+    for (let i = 0; i < 8; i++) {
+      const zPos = -1.5 - i * 5.5;
+      // Right side: Tangerine Tree with glowing orange Jeju tangerines
+      const tree = new THREE.Group();
+      tree.position.set(3.85, 0.18, zPos);
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.8, 8), trunkMat);
+      tr.position.y = 0.4;
+      const cr = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68, 1), leafMat);
+      cr.position.y = 1.25;
+      tree.add(tr, cr);
+      for (let o = 0; o < 4; o++) {
+        const ang = o * (Math.PI / 2) + i;
+        const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), orangeMat);
+        fruit.position.set(Math.cos(ang) * 0.56, 1.2 + (o % 2) * 0.2, Math.sin(ang) * 0.56);
+        tree.add(fruit);
+      }
+      this.jejuGroup.add(tree);
+      this.jejuScrollProps.push(tree);
+
+      // Left side (alternating): Jeju Coastal White Wind Turbine!
+      if (i % 2 === 0) {
+        const turb = new THREE.Group();
+        turb.position.set(-4.1, 0.1, zPos - 2.0);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 3.6, 8), whiteMat);
+        pole.position.y = 1.8;
+        turb.add(pole);
+
+        const hub = new THREE.Group();
+        hub.position.set(0, 3.55, 0.12);
+        for (let b = 0; b < 3; b++) {
+          const blade = new THREE.Mesh(new RoundedBoxGeometry(0.14, 1.35, 0.04, 2, 0.02), whiteMat);
+          blade.position.y = 0.65;
+          const wrap = new THREE.Group();
+          wrap.rotation.z = (b * Math.PI * 2) / 3;
+          wrap.add(blade);
+          hub.add(wrap);
+        }
+        turb.add(hub);
+        this.jejuTurbineBlades.push(hub);
+        this.jejuGroup.add(turb);
+        this.jejuScrollProps.push(turb);
+      }
+    }
+
+    // 5. Iconic 9.81 JEJU Finish Arch at the distant horizon (never blocks incoming items!)
+    const archGroup = new THREE.Group();
+    archGroup.position.set(0, 0.2, -38.5);
+    const archMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 });
+    const postL = new THREE.Mesh(new RoundedBoxGeometry(0.32, 3.8, 0.32, 2, 0.04), archMat);
+    postL.position.set(-3.1, 1.9, 0);
+    const postR = postL.clone();
+    postR.position.x = 3.1;
+    const beam = new THREE.Mesh(new RoundedBoxGeometry(6.6, 0.62, 0.36, 2, 0.05), archMat);
+    beam.position.set(0, 3.8, 0);
+    archGroup.add(postL, postR, beam);
+
+    const archSign = this.makeTokenLabelSprite("9.81 JEJU", true);
+    archSign.position.set(0, 3.8, 0.28);
+    archSign.scale.set(2.4, 0.72, 1);
+    archGroup.add(archSign);
+    this.jejuGroup.add(archGroup);
+
+    // 6. WHITE 9-SEATER JEJU VAN with Panoramic Sunroof & 4 Cute Passengers Clearly Visible!
+    this.jejuVan = new THREE.Group();
+    this.jejuVan.position.set(0, 0.26, 0.4);
+    this.jejuVanBody = new THREE.Group();
+    this.jejuVan.add(this.jejuVanBody);
+
+    const vanWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.28, metalness: 0.1 });
+    const vanGlassMat = new THREE.MeshStandardMaterial({
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.28,
+      roughness: 0.15,
+    });
+
+    // Lower body + panoramic glass roof frame (tall 9-seater MPV with clear view of all 4 passengers!)
+    const vanLower = new THREE.Mesh(new RoundedBoxGeometry(1.26, 0.48, 2.38, 3, 0.1), vanWhiteMat);
+    vanLower.position.y = 0.42;
+    vanLower.castShadow = true;
+    this.jejuVanBody.add(vanLower);
+
+    // Sleek white roof rails + panoramic sunroof glass so all 4 heads are clearly visible from chase cam
+    [-0.54, 0.54].forEach((rx) => {
+      const rRail = new THREE.Mesh(new RoundedBoxGeometry(0.1, 0.09, 1.92, 2, 0.03), vanWhiteMat);
+      rRail.position.set(rx, 1.04, 0.06);
+      this.jejuVanBody.add(rRail);
+    });
+    const vanSunroof = new THREE.Mesh(new RoundedBoxGeometry(0.98, 0.05, 1.82, 2, 0.02), vanGlassMat);
+    vanSunroof.position.set(0, 1.04, 0.06);
+    this.jejuVanBody.add(vanSunroof);
+
+    const vanGlass = new THREE.Mesh(new RoundedBoxGeometry(1.14, 0.42, 1.84, 2, 0.04), vanGlassMat);
+    vanGlass.position.set(0, 0.82, 0.06);
+    this.jejuVanBody.add(vanGlass);
+
+    // Glowing Red Taillights (facing chase camera at +Z!)
+    const tailMat = new THREE.MeshStandardMaterial({ color: 0xff2e54, emissive: 0xef4444, emissiveIntensity: 1.5 });
+    [-0.44, 0.44].forEach((tx) => {
+      const tl = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.14, 0.06, 2, 0.02), tailMat);
+      tl.position.set(tx, 0.46, 1.19);
+      this.jejuVanBody.add(tl);
+    });
+
+    // 4 Cute Q-version Passengers Inside the 9-Seater Van!
+    // Front Left: Boy (Sky Blue), Front Right: Girl (Warm Yellow), Back Row: 2 Sisters (Pink & Mint)!
+    const pSkin = new THREE.MeshStandardMaterial({ color: 0xfde0c8, roughness: 0.7 });
+    const pHair = new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: 0.8 });
+    [
+      { x: -0.26, z: -0.35, shirt: 0x38bdf8 },
+      { x: 0.26, z: -0.35, shirt: 0xffd166 },
+      { x: -0.26, z: 0.42, shirt: 0xf472b6 },
+      { x: 0.26, z: 0.42, shirt: 0x34d399 },
+    ].forEach((p) => {
+      const seatGroup = new THREE.Group();
+      seatGroup.position.set(p.x, 0.56, p.z);
+      const t = new THREE.Mesh(
+        new RoundedBoxGeometry(0.22, 0.22, 0.2, 2, 0.05),
+        new THREE.MeshStandardMaterial({ color: p.shirt })
+      );
+      t.position.y = 0.08;
+      const h = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), pSkin);
+      h.position.y = 0.28;
+      const hr = new THREE.Mesh(
+        new THREE.SphereGeometry(0.15, 10, 10, 0, Math.PI * 2, 0, Math.PI * 0.6),
+        pHair
+      );
+      hr.position.y = 0.3;
+      seatGroup.add(t, h, hr);
+      this.jejuVanBody.add(seatGroup);
+    });
+
+    // 4 Spinning Wheels
+    this.jejuWheels = [];
+    const wMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
+    [
+      [-0.64, 0.22, -0.72],
+      [0.64, 0.22, -0.72],
+      [-0.64, 0.22, 0.72],
+      [0.64, 0.22, 0.72],
+    ].forEach(([wx, wy, wz]) => {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.16, 14), wMat);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(wx, wy, wz);
+      this.jejuVan.add(wheel);
+      this.jejuWheels.push(wheel);
+    });
+
+    this.jejuGroup.add(this.jejuVan);
+
+    this.jejuItemsLayer = new THREE.Group();
+    this.jejuGroup.add(this.jejuItemsLayer);
+
+    // 7. Three Cute Mario-Kart Rival Karts with Pre-Cached Overhead Racer Tags (Zero runtime GC!)
+    const makeRivalKart = (color, tagText, hasBunnyEars = false) => {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new RoundedBoxGeometry(0.92, 0.38, 1.35, 3, 0.08),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.35 })
+      );
+      body.position.y = 0.34;
+      body.castShadow = true;
+      g.add(body);
+
+      const drvHead = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 10, 10),
+        new THREE.MeshStandardMaterial({ color: 0xfde0c8 })
+      );
+      drvHead.position.set(0, 0.68, 0.05);
+      g.add(drvHead);
+
+      if (hasBunnyEars) {
+        const earMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+        [-0.18, 0.18].forEach((ex) => {
+          const ear = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.42, 0.08, 2, 0.04), earMat);
+          ear.position.set(ex, 0.96, -0.15);
+          g.add(ear);
+        });
+      }
+
+      // Pre-cached crisp overhead racer badge so players immediately recognize rivals to overtake!
+      const tag = this.makeTokenLabelSprite(tagText, false);
+      tag.position.set(0, hasBunnyEars ? 1.52 : 1.28, 0);
+      tag.scale.set(1.5, 0.48, 1);
+      g.add(tag);
+
+      const wMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+      [
+        [-0.48, 0.18, -0.45],
+        [0.48, 0.18, -0.45],
+        [-0.48, 0.18, 0.45],
+        [0.48, 0.18, 0.45],
+      ].forEach(([wx, wy, wz]) => {
+        const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.12, 10), wMat);
+        wh.rotation.z = Math.PI / 2;
+        wh.position.set(wx, wy, wz);
+        g.add(wh);
+      });
+      return g;
+    };
+
+    this.jejuRivals = [
+      { mesh: makeRivalKart(0xf472b6, "對手 · 兔兔車", true), laneX: -1.8, dist: 16, baseSpeed: 15.2, passed: false },
+      { mesh: makeRivalKart(0xfb923c, "對手 · 橘子車", false), laneX: 1.8, dist: 42, baseSpeed: 15.8, passed: false },
+      { mesh: makeRivalKart(0x34d399, "對手 · 9.81車", false), laneX: 0.0, dist: 68, baseSpeed: 16.2, passed: false },
+    ];
+    this.jejuRivals.forEach((r) => {
+      r.mesh.visible = false;
+      this.jejuGroup.add(r.mesh);
+    });
+
+    this.scene.add(this.jejuGroup);
+  }
+
+  flyToJejuRace() {
+    this.mode = "transition";
+    this.jejuCarX = 0;
+    this.jejuVan.position.x = 0;
+    this.jejuVanBody.rotation.z = 0;
+    this.clearJejuItems();
+    // Dynamic Behind-the-Car Chase Camera (frames the entire White 9-Seater Van + all 4 wheels + 3-lane track!)
+    gsap.to(this.camera.position, {
+      x: 66,
+      y: 4.1,
+      z: -6.8 + 8.1,
+      duration: 1.0,
+      ease: "power3.inOut",
+      onComplete: () => {
+        this.mode = "jeju";
+      },
+    });
+    gsap.to(this.lookAtTarget, {
+      x: 66,
+      y: 0.65,
+      z: -6.8 - 10.5,
+      duration: 1.0,
+      ease: "power3.inOut",
+    });
+  }
+
+  prepJejuStartingGrid() {
+    this.clearJejuItems();
+    this.jejuCarX = 0;
+    this.jejuVan.position.x = 0;
+    this.jejuVanBody.rotation.z = 0;
+    const startSpecs = [
+      { laneX: -1.8, dist: 11, speed: 15.2 },
+      { laneX: 1.8, dist: 22, speed: 15.8 },
+      { laneX: 0.0, dist: 34, speed: 16.2 },
+    ];
+    this.jejuRivals.forEach((r, idx) => {
+      r.laneX = startSpecs[idx].laneX;
+      r.dist = startSpecs[idx].dist;
+      r.baseSpeed = startSpecs[idx].speed;
+      r.passed = false;
+      r.mesh.visible = true;
+      r.mesh.position.set(r.laneX, 0.24, -r.dist + 0.4);
+    });
+  }
+
+  startJejuRace({ onUpdate, onHit, onFinish }) {
+    this.prepJejuStartingGrid();
+    this.jejuActive = true;
+    this.jejuSpeed = 16.5;
+    this.jejuDist = 0;
+    this.jejuBoostTimer = 0;
+    this.jejuTimeLeft = 18.0;
+    this.jejuCoins = 0;
+    this.jejuRank = 4;
+    this.jejuSpawnTimer = 0.25;
+    this.onJejuUpdate = onUpdate;
+    this.onJejuHit = onHit;
+    this.onJejuFinish = onFinish;
+  }
+
+  stopJejuRace() {
+    this.jejuActive = false;
+    this.clearJejuItems();
+    if (this.jejuRivals) {
+      this.jejuRivals.forEach((r) => {
+        r.mesh.visible = false;
+      });
+    }
+    if (this.camera.fov !== 44) {
+      gsap.to(this.camera, {
+        fov: 44,
+        duration: 0.35,
+        onUpdate: () => this.camera.updateProjectionMatrix(),
+      });
+    }
+  }
+
+  clearJejuItems() {
+    if (!this.jejuItemsLayer) return;
+    this.jejuItems.forEach((item) => this.jejuItemsLayer.remove(item.mesh));
+    this.jejuItems = [];
+  }
+
+  getJejuVanScreenPos() {
+    const pos = new THREE.Vector3();
+    this.jejuVan.getWorldPosition(pos);
+    pos.y += 1.45;
+    pos.project(this.camera);
+    return {
+      x: (pos.x * 0.5 + 0.5) * this.canvas.clientWidth,
+      y: (-pos.y * 0.5 + 0.5) * this.canvas.clientHeight,
+    };
+  }
+
+  pulseJejuVan(kind) {
+    if (kind === "boost") {
+      this.jejuBoostTimer = 1.4;
+      gsap.to(this.camera, {
+        fov: 53,
+        duration: 0.22,
+        onUpdate: () => this.camera.updateProjectionMatrix(),
+      });
+    }
+    gsap.fromTo(
+      this.jejuVanBody.scale,
+      { x: kind === "bad" ? 0.88 : 1.12, y: kind === "bad" ? 1.14 : 0.92, z: 1.06 },
+      { x: 1, y: 1, z: 1, duration: 0.35, ease: "elastic.out(1, 0.45)" }
+    );
+  }
+
+  /* =========================================
+     STAGE 5: 2026.10-12 COZY LIVING ROOM (一個人的客廳，兩個人的燈)
+  ========================================= */
+  buildCozyIsland(cx, cz) {
+    this.cozyGroup = new THREE.Group();
+    this.cozyGroup.position.set(cx, 0, cz);
+    this.cozyWarmth = 0;
+
+    // 1. Base Plinth + Left (Late-Night Office) / Right (Home Living Room) Split Floor
+    const plinth = new THREE.Mesh(
+      new RoundedBoxGeometry(7.8, 0.9, 5.8, 4, 0.16),
+      new THREE.MeshStandardMaterial({ color: 0x26324d, roughness: 0.78 })
+    );
+    plinth.position.y = -0.48;
+    plinth.receiveShadow = true;
+    this.cozyGroup.add(plinth);
+
+    const officeFloor = new THREE.Mesh(
+      new RoundedBoxGeometry(3.55, 0.18, 5.3, 2, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.65 })
+    );
+    officeFloor.position.set(-1.82, 0.08, 0);
+    officeFloor.receiveShadow = true;
+    this.cozyGroup.add(officeFloor);
+
+    const homeFloor = new THREE.Mesh(
+      new RoundedBoxGeometry(3.55, 0.18, 5.3, 2, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0xe6ccb2, roughness: 0.82 })
+    );
+    homeFloor.position.set(1.82, 0.08, 0);
+    homeFloor.receiveShadow = true;
+    this.cozyGroup.add(homeFloor);
+
+    // Center Divider (stops short of front walkway at z = 2.05 so characters walk cleanly around!)
+    const divider = new THREE.Mesh(
+      new RoundedBoxGeometry(0.14, 0.72, 4.4, 2, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 })
+    );
+    divider.position.set(0, 0.44, -0.35);
+    divider.castShadow = true;
+    this.cozyGroup.add(divider);
+
+    // Back Accent Walls
+    const offWall = new THREE.Mesh(
+      new RoundedBoxGeometry(3.35, 1.4, 0.16, 2, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 })
+    );
+    offWall.position.set(-1.82, 0.86, -2.42);
+    this.cozyGroup.add(offWall);
+
+    const homeWall = new THREE.Mesh(
+      new RoundedBoxGeometry(3.35, 1.4, 0.16, 2, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 })
+    );
+    homeWall.position.set(1.82, 0.86, -2.42);
+    this.cozyGroup.add(homeWall);
+
+    // 2. LEFT ZONE: Late-Night Office Desk + Glowing Laptop + Cold Desk Lamp
+    const deskTop = new THREE.Mesh(
+      new RoundedBoxGeometry(2.1, 0.12, 1.0, 2, 0.03),
+      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 })
+    );
+    deskTop.position.set(-1.85, 0.92, -1.1);
+    deskTop.castShadow = true;
+    this.cozyGroup.add(deskTop);
+    [-2.7, -1.0].forEach((lx) => {
+      const leg = new THREE.Mesh(
+        new RoundedBoxGeometry(0.12, 0.78, 0.86, 2, 0.02),
+        new THREE.MeshStandardMaterial({ color: 0x334155 })
+      );
+      leg.position.set(lx, 0.52, -1.1);
+      this.cozyGroup.add(leg);
+    });
+
+    const lapBase = new THREE.Mesh(
+      new RoundedBoxGeometry(0.62, 0.04, 0.44, 2, 0.01),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4 })
+    );
+    lapBase.position.set(-1.85, 1.0, -1.05);
+    this.cozyLaptopMat = new THREE.MeshStandardMaterial({
+      color: 0xbae6fd,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 1.2,
+    });
+    const lapScreen = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.42, 0.04, 2, 0.01), this.cozyLaptopMat);
+    lapScreen.position.set(-1.85, 1.21, -1.27);
+    lapScreen.rotation.x = -0.15;
+    this.cozyGroup.add(lapBase, lapScreen);
+
+    this.cozyOfficeLight = new THREE.PointLight(0xbae6fd, 2.2, 8, 1.5);
+    this.cozyOfficeLight.position.set(-1.85, 2.2, -0.9);
+    this.cozyGroup.add(this.cozyOfficeLight);
+
+    // 3. RIGHT ZONE: Cozy Home Living Room (Sofa, TV Console, Dining Table + Dish, Warm Lamp)
+    const rug = new THREE.Mesh(
+      new RoundedBoxGeometry(2.6, 0.04, 2.5, 2, 0.02),
+      new THREE.MeshStandardMaterial({ color: 0xfff8eb, roughness: 0.95 })
+    );
+    rug.position.set(1.75, 0.18, 0.15);
+    this.cozyGroup.add(rug);
+
+    // Cream Home Sofa facing the TV
+    const sofaMat = new THREE.MeshStandardMaterial({ color: 0xfaf6ef, roughness: 0.9 });
+    const sofaSeat = new THREE.Mesh(new RoundedBoxGeometry(1.75, 0.4, 0.94, 3, 0.12), sofaMat);
+    sofaSeat.position.set(1.75, 0.38, -0.45);
+    sofaSeat.castShadow = true;
+    const sofaBack = new THREE.Mesh(new RoundedBoxGeometry(1.75, 0.64, 0.26, 3, 0.1), sofaMat);
+    sofaBack.position.set(1.75, 0.7, -0.82);
+    this.cozyGroup.add(sofaSeat, sofaBack);
+
+    // TV Console + TV Screen in front of Sofa
+    const tvStand = new THREE.Mesh(
+      new RoundedBoxGeometry(1.65, 0.36, 0.46, 3, 0.06),
+      new THREE.MeshStandardMaterial({ color: 0xb08968, roughness: 0.7 })
+    );
+    tvStand.position.set(1.75, 0.34, 1.28);
+    tvStand.castShadow = true;
+    const tvFrame = new THREE.Mesh(
+      new RoundedBoxGeometry(1.38, 0.76, 0.08, 2, 0.02),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+    );
+    tvFrame.position.set(1.75, 0.92, 1.28);
+    this.cozyTvMat = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 0.05,
+    });
+    const tvGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.26, 0.64), this.cozyTvMat);
+    tvGlow.position.set(1.75, 0.92, 1.23);
+    tvGlow.rotation.y = Math.PI;
+    this.cozyGroup.add(tvStand, tvFrame, tvGlow);
+
+    // Back-Right Round Dining Table + Hidden Home-Cooked Dish!
+    const dTable = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.54, 0.54, 0.08, 16),
+      new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.6 })
+    );
+    dTable.position.set(2.65, 0.72, -1.72);
+    const dLeg = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.12, 0.56, 10),
+      new THREE.MeshStandardMaterial({ color: 0x8d5b4c })
+    );
+    dLeg.position.set(2.65, 0.44, -1.72);
+    this.cozyGroup.add(dTable, dLeg);
+
+    this.cozyDish = new THREE.Group();
+    this.cozyDish.position.set(2.65, 0.8, -1.72);
+    const pot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.2, 0.16, 14),
+      new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 })
+    );
+    pot.position.y = 0.08;
+    const food = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.21, 0.21, 0.06, 14),
+      new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 0.4 })
+    );
+    food.position.y = 0.16;
+    this.cozyDish.add(pot, food);
+    this.cozyDish.visible = false;
+    this.cozyGroup.add(this.cozyDish);
+
+    // Warm Living Room Floor Lamp
+    const lampPole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.035, 1.85, 8),
+      new THREE.MeshStandardMaterial({ color: 0xd4a373, metalness: 0.4 })
+    );
+    lampPole.position.set(0.58, 1.08, -1.62);
+    this.cozyLampShadeMat = new THREE.MeshStandardMaterial({
+      color: 0xfff3b0,
+      emissive: 0xffb703,
+      emissiveIntensity: 0.55,
+    });
+    const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.38, 0.42, 16), this.cozyLampShadeMat);
+    lampShade.position.set(0.58, 2.02, -1.62);
+    this.cozyGroup.add(lampPole, lampShade);
+
+    // Warm Living Room Fairy String Lights along Back Wall (light up dramatically one-by-one!)
+    this.cozyBulbMats = [];
+    for (let b = 0; b < 5; b++) {
+      const bMat = new THREE.MeshStandardMaterial({
+        color: 0x64748b,
+        emissive: 0xffb703,
+        emissiveIntensity: 0.0,
+      });
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), bMat);
+      bulb.position.set(0.55 + b * 0.62, 1.48 - Math.abs(b - 2) * 0.08, -2.28);
+      this.cozyGroup.add(bulb);
+      this.cozyBulbMats.push(bMat);
+    }
+
+    this.cozyHomeLight = new THREE.PointLight(0xffb703, 0.45, 16, 1.3);
+    this.cozyHomeLight.position.set(1.75, 2.5, -0.3);
+    this.cozyGroup.add(this.cozyHomeLight);
+
+    // 4. Two Cute Couple Characters
+    const makeCozyPerson = (shirtColor, isGirl = false) => {
+      const g = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde0c8, roughness: 0.7 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: 0.8 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.72 });
+      const torso = new THREE.Mesh(new RoundedBoxGeometry(0.36, 0.44, 0.3, 3, 0.09), shirtMat);
+      torso.position.y = 0.24;
+      torso.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), skinMat);
+      head.position.y = 0.62;
+      head.castShadow = true;
+      const hair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.255, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.58),
+        hairMat
+      );
+      hair.position.set(0, 0.65, -0.02);
+      g.add(torso, head, hair);
+      if (isGirl) {
+        const bob = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), hairMat);
+        bob.position.set(0, 0.56, -0.22);
+        g.add(bob);
+      }
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+      [-0.08, 0.08].forEach((ex) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), eyeMat);
+        eye.position.set(ex, 0.63, 0.22);
+        g.add(eye);
+      });
+      return g;
+    };
+
+    this.cozyBoy = makeCozyPerson(0x38bdf8, false);
+    this.cozyGirl = makeCozyPerson(0xffd166, true);
+    this.cozyGroup.add(this.cozyBoy, this.cozyGirl);
+
+    // Floating Bedtime Heart
+    this.cozyHeart = new THREE.Group();
+    const chMat = new THREE.MeshStandardMaterial({
+      color: 0xff5a5f,
+      emissive: 0xff2e54,
+      emissiveIntensity: 1.0,
+      roughness: 0.3,
+    });
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), chMat);
+    hl.position.set(-0.08, 0.05, 0);
+    const hr = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), chMat);
+    hr.position.set(0.08, 0.05, 0);
+    const hb = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.26, 12), chMat);
+    hb.rotation.z = Math.PI;
+    hb.position.set(0, -0.08, 0);
+    this.cozyHeart.add(hl, hr, hb);
+    this.cozyHeart.position.set(1.75, 1.75, -0.45);
+    this.cozyHeart.visible = false;
+    this.cozyGroup.add(this.cozyHeart);
+
+    this.cozyFxLayer = new THREE.Group();
+    this.cozyGroup.add(this.cozyFxLayer);
+    this.cozyParticles = [];
+
+    this.setCozySceneStage("alone", true);
+    this.scene.add(this.cozyGroup);
+  }
+
+  spawnCozyBurst(localPos, colors, count = 16) {
+    for (let i = 0; i < count; i++) {
+      const col = colors[i % colors.length];
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.09, 0.09, 0.09),
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 1 })
+      );
+      mesh.position.set(localPos.x, localPos.y, localPos.z);
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 0.8 + Math.random() * 1.6;
+      this.cozyFxLayer.add(mesh);
+      this.cozyParticles.push({
+        mesh,
+        vx: Math.cos(ang) * spd,
+        vy: 1.6 + Math.random() * 1.8,
+        vz: Math.sin(ang) * spd,
+        life: 0.9 + Math.random() * 0.4,
+        maxLife: 1.3,
+      });
+    }
+  }
+
+  setCozyWarmthLevel(level) {
+    // Dramatic lighting progression: 0 (dim quiet alone) -> 1 (come home) -> 2..4 (bright glowing golden home!)
+    this.cozyWarmth = level;
+    const intensities = [0.4, 2.6, 4.4, 6.2, 8.2];
+    const shadeGlows = [0.15, 0.85, 1.35, 1.85, 2.4];
+    const idx = Math.max(0, Math.min(4, level));
+    if (this.cozyHomeLight) this.cozyHomeLight.intensity = intensities[idx];
+    if (this.cozyLampShadeMat) this.cozyLampShadeMat.emissiveIntensity = shadeGlows[idx];
+
+    if (this.cozyBulbMats) {
+      // Light up fairy string lights progressively (0 -> 2 -> 3 -> 4 -> all 5 glowing golden!)
+      const litCount = level === 0 ? 0 : Math.min(5, level + 1);
+      this.cozyBulbMats.forEach((mat, i) => {
+        const on = i < litCount;
+        mat.color.setHex(on ? 0xfff3b0 : 0x64748b);
+        mat.emissiveIntensity = on ? 1.8 + idx * 0.25 : 0.0;
+      });
+    }
+  }
+
+  playCozyOvertimeAnim(tryNum) {
+    // Cute stressed overtime reaction at the Left Office Desk!
+    if (this.cozyLaptopMat) {
+      gsap.fromTo(
+        this.cozyLaptopMat,
+        { emissiveIntensity: 3.2 },
+        { emissiveIntensity: 1.4, duration: 0.45 }
+      );
+    }
+    if (tryNum < 3) {
+      gsap.fromTo(this.cozyBoy.position, { y: 0.36 }, { y: 0.48, duration: 0.14, yoyo: true, repeat: 1 });
+    } else {
+      // Exhausted head droop at 0% battery!
+      gsap.to(this.cozyBoy.rotation, { x: 0.32, duration: 0.35, ease: "power2.out" });
+    }
+    this.spawnCozyBurst({ x: -1.85, y: 1.35, z: -0.95 }, [0x38bdf8, 0x94a3b8, 0xffffff], 14);
+  }
+
+  setCozySceneStage(stageName, instant = false) {
+    this.cozyStageName = stageName;
+
+    if (stageName === "alone") {
+      if (this.cozyOfficeLight) this.cozyOfficeLight.intensity = 4.6;
+      if (this.cozyLaptopMat) this.cozyLaptopMat.emissiveIntensity = 1.6;
+      if (this.cozyTvMat) this.cozyTvMat.emissiveIntensity = 0.05;
+      if (this.cozyDish) this.cozyDish.visible = false;
+      if (this.cozyHeart) this.cozyHeart.visible = false;
+      this.setCozyWarmthLevel(0);
+
+      this.moveAugCharPath(this.cozyBoy, [{ x: -1.85, y: 0.36, z: -0.35 }], { x: 0, y: Math.PI, z: 0 }, instant);
+      this.moveAugCharPath(this.cozyGirl, [{ x: 2.05, y: 0.56, z: -0.38 }], { x: 0, y: 0, z: 0 }, instant);
+    } else if (stageName === "come-home") {
+      if (this.cozyOfficeLight) this.cozyOfficeLight.intensity = 0.05;
+      if (this.cozyLaptopMat) this.cozyLaptopMat.emissiveIntensity = 0.02;
+      this.setCozyWarmthLevel(1);
+
+      this.moveAugCharPath(
+        this.cozyBoy,
+        [
+          { x: -1.85, y: 0.2, z: 1.95, dur: 0.3 },
+          { x: 0.72, y: 0.2, z: 1.95, dur: 0.35 },
+          { x: 0.72, y: 0.2, z: -0.25, dur: 0.32 },
+          { x: 1.42, y: 0.56, z: -0.38, dur: 0.3 },
+        ],
+        { x: 0, y: 0.18, z: 0 },
+        instant
+      );
+      this.spawnCozyBurst({ x: 1.65, y: 1.45, z: -0.35 }, [0xffd166, 0xfff3b0, 0xfecdd3], 18);
+    } else if (stageName === "cook") {
+      this.moveAugCharPath(this.cozyBoy, [{ x: 2.15, y: 0.2, z: -1.25, dur: 0.42 }], { x: 0, y: 2.4, z: 0 }, instant);
+      this.moveAugCharPath(this.cozyGirl, [{ x: 3.1, y: 0.2, z: -1.25, dur: 0.42 }], { x: 0, y: -2.4, z: 0 }, instant);
+      if (this.cozyDish) {
+        this.cozyDish.visible = true;
+        gsap.fromTo(this.cozyDish.scale, { x: 0.1, y: 0.1, z: 0.1 }, { x: 1, y: 1, z: 1, duration: 0.5, ease: "back.out(2)" });
+      }
+      this.spawnCozyBurst({ x: 2.65, y: 1.2, z: -1.72 }, [0xffffff, 0xfde047, 0xf97316], 18);
+    } else if (stageName === "drama") {
+      this.moveAugCharPath(this.cozyBoy, [{ x: 1.48, y: 0.56, z: -0.38, dur: 0.45 }], { x: 0, y: 0.12, z: 0 }, instant);
+      this.moveAugCharPath(this.cozyGirl, [{ x: 2.02, y: 0.56, z: -0.38, dur: 0.45 }], { x: 0, y: -0.12, z: 0 }, instant);
+      if (this.cozyTvMat) {
+        this.cozyTvMat.emissive.setHex(0x38bdf8);
+        this.cozyTvMat.emissiveIntensity = 1.6;
+      }
+      this.spawnCozyBurst({ x: 1.75, y: 1.3, z: 0.6 }, [0x38bdf8, 0xf472b6, 0xffd166], 18);
+    } else if (stageName === "goodnight") {
+      this.moveAugCharPath(this.cozyBoy, [{ x: 1.54, y: 0.56, z: -0.38, dur: 0.45 }], { x: 0, y: 0.22, z: -0.06 }, instant);
+      this.moveAugCharPath(this.cozyGirl, [{ x: 1.98, y: 0.56, z: -0.38, dur: 0.45 }], { x: 0, y: -0.22, z: 0.06 }, instant);
+      if (this.cozyTvMat) this.cozyTvMat.emissiveIntensity = 0.2;
+      if (this.cozyHeart) {
+        this.cozyHeart.visible = true;
+        gsap.fromTo(this.cozyHeart.scale, { x: 0.1, y: 0.1, z: 0.1 }, { x: 1, y: 1, z: 1, duration: 0.55, ease: "elastic.out(1, 0.5)" });
+      }
+      this.spawnCozyBurst({ x: 1.75, y: 1.65, z: -0.38 }, [0xff5a5f, 0xffd166, 0xfecdd3], 22);
+    }
+  }
+
+  getCozyScreenPos() {
+    const pos = new THREE.Vector3(84 + 1.75, 1.55, -6.8 - 0.35);
+    pos.project(this.camera);
+    return {
+      x: (pos.x * 0.5 + 0.5) * this.canvas.clientWidth,
+      y: (-pos.y * 0.5 + 0.5) * this.canvas.clientHeight,
+    };
+  }
+
+  flyToCozyIsland() {
+    this.mode = "transition";
+    this.setCozySceneStage("alone", true);
+    gsap.to(this.camera.position, {
+      x: 84 + 0.35,
+      y: 5.15,
+      z: -6.8 + 8.1,
+      duration: 1.0,
+      ease: "power3.inOut",
+      onComplete: () => {
+        this.mode = "cozy";
+      },
+    });
+    gsap.to(this.lookAtTarget, {
+      x: 84,
+      y: 0.25,
+      z: -6.8 + 0.65,
+      duration: 1.0,
+      ease: "power3.inOut",
+    });
+  }
+
   launchFireworks() {
     const colors = [0xffe66d, 0xff5a5f, 0x38bdf8, 0xa855f7, 0x4ade80];
     const burstCenters = [
@@ -1343,19 +2265,63 @@ export class World3D {
       return;
     }
 
-    const t = Math.max(0, Math.min(1, this.truckX / 66));
-    if (t < 0.48) {
-      const k = t / 0.48;
+    if (this.mode === "jeju" || (this.mode === "showcase" && this.showcaseTargetId === "jeju")) {
+      // Crystal-clear bright Jeju Azure Blue Sky & Turquoise Jelly Ocean!
+      TEMP_SKY.copy(SKY_JEJU);
+      TEMP_OCEAN.copy(OCEAN_JEJU);
+      this.sunLight.intensity = 1.75;
+      this.hemiLight.intensity = 1.18;
+      this.scene.background.copy(TEMP_SKY);
+      this.scene.fog.color.copy(TEMP_SKY);
+      this.oceanMat.color.copy(TEMP_OCEAN);
+      return;
+    }
+
+    if (this.mode === "cozy" || (this.mode === "showcase" && this.showcaseTargetId === "cozy")) {
+      TEMP_SKY.copy(SKY_COZY);
+      TEMP_OCEAN.copy(OCEAN_COZY);
+      // Keep ambient low at level 0 so the cold office light vs glowing golden living room lamp contrast is dramatic!
+      const w = Math.min(4, this.cozyWarmth || 0);
+      this.sunLight.intensity = 0.38 + w * 0.2;
+      this.hemiLight.intensity = 0.36 + w * 0.14;
+      this.scene.background.copy(TEMP_SKY);
+      this.scene.fog.color.copy(TEMP_SKY);
+      this.oceanMat.color.copy(TEMP_OCEAN);
+      return;
+    }
+
+    // Highway sky progression: Day -> Sunset -> Night (August) -> Jeju Blue -> Cozy Dusk -> New Year Night (102)
+    const x = this.truckX;
+    if (x < 28) {
+      const k = Math.max(0, Math.min(1, x / 28));
       TEMP_SKY.copy(SKY_DAY).lerp(SKY_SUNSET, k);
       TEMP_OCEAN.copy(OCEAN_DAY).lerp(OCEAN_SUNSET, k);
       this.sunLight.intensity = 1.65 - k * 0.25;
       this.hemiLight.intensity = 1.1 - k * 0.15;
-    } else {
-      const k = (t - 0.48) / 0.52;
+    } else if (x < 50) {
+      const k = (x - 28) / 22;
       TEMP_SKY.copy(SKY_SUNSET).lerp(SKY_NIGHT, k);
       TEMP_OCEAN.copy(OCEAN_SUNSET).lerp(OCEAN_NIGHT, k);
-      this.sunLight.intensity = 1.4 - k * 0.5;
-      this.hemiLight.intensity = 0.95 - k * 0.25;
+      this.sunLight.intensity = 1.4 - k * 0.55;
+      this.hemiLight.intensity = 0.95 - k * 0.28;
+    } else if (x < 68) {
+      const k = (x - 50) / 18;
+      TEMP_SKY.copy(SKY_NIGHT).lerp(SKY_JEJU, k);
+      TEMP_OCEAN.copy(OCEAN_NIGHT).lerp(OCEAN_JEJU, k);
+      this.sunLight.intensity = 0.85 + k * 0.9;
+      this.hemiLight.intensity = 0.67 + k * 0.5;
+    } else if (x < 86) {
+      const k = (x - 68) / 18;
+      TEMP_SKY.copy(SKY_JEJU).lerp(SKY_COZY, k);
+      TEMP_OCEAN.copy(OCEAN_JEJU).lerp(OCEAN_COZY, k);
+      this.sunLight.intensity = 1.75 - k * 0.85;
+      this.hemiLight.intensity = 1.17 - k * 0.42;
+    } else {
+      const k = Math.min(1, (x - 86) / 16);
+      TEMP_SKY.copy(SKY_COZY).lerp(SKY_NIGHT, k);
+      TEMP_OCEAN.copy(OCEAN_COZY).lerp(OCEAN_NIGHT, k);
+      this.sunLight.intensity = 0.9 - k * 0.08;
+      this.hemiLight.intensity = 0.75 - k * 0.08;
     }
 
     this.scene.background.copy(TEMP_SKY);
@@ -1491,7 +2457,16 @@ export class World3D {
   enterShowcase(targetId) {
     this.mode = "showcase";
     this.showcaseTargetId = targetId;
-    const cx = targetId === "room" ? 12 : targetId === "pmp" ? 30 : 48;
+    const cx =
+      targetId === "room"
+        ? 12
+        : targetId === "pmp"
+        ? 30
+        : targetId === "august"
+        ? 48
+        : targetId === "jeju"
+        ? 66
+        : 84;
     const cz = -6.8;
     gsap.to(this.lookAtTarget, {
       x: cx + 1.8,
@@ -1510,14 +2485,14 @@ export class World3D {
   flyToPortal() {
     this.mode = "finale";
     gsap.to(this.camera.position, {
-      x: 66,
+      x: 102,
       y: 3.4,
       z: -5.8 + 7.6,
       duration: 1.0,
       ease: "power3.inOut",
     });
     gsap.to(this.lookAtTarget, {
-      x: 66,
+      x: 102,
       y: 2.2,
       z: -5.8,
       duration: 1.0,
@@ -1638,11 +2613,13 @@ export class World3D {
 
   resetWorld() {
     this.stopPmpGame();
+    this.stopJejuRace();
     this.truckX = 0;
     this.truck.position.x = 0;
-    this.cleared = { room: false, pmp: false, august: false };
+    this.cleared = { room: false, pmp: false, august: false, jeju: false, cozy: false };
     this.augustDawnProgress = 0;
     this.setAugustDawnProgress(0);
+    this.setCozySceneStage("alone", true);
     this.nangangRoom.clearFurniture();
     this.flyToTitle();
   }
@@ -1738,6 +2715,29 @@ export class World3D {
       });
     }
 
+    // Live Cozy Living Room Island Animations (Floating Heart + Burst Particles)
+    if (this.cozyHeart && this.cozyHeart.visible) {
+      this.cozyHeart.position.y = 1.75 + Math.sin(elapsed * 3.0) * 0.1;
+      this.cozyHeart.rotation.y = elapsed * 1.4;
+    }
+    if (this.cozyParticles && this.cozyParticles.length > 0) {
+      this.cozyParticles = this.cozyParticles.filter((p) => {
+        p.life -= dt;
+        p.vy -= 3.8 * dt;
+        p.mesh.position.x += p.vx * dt;
+        p.mesh.position.y += p.vy * dt;
+        p.mesh.position.z += p.vz * dt;
+        p.mesh.rotation.x += 4 * dt;
+        p.mesh.rotation.y += 4 * dt;
+        p.mesh.material.opacity = Math.max(0, p.life / p.maxLife);
+        if (p.life <= 0) {
+          this.cozyFxLayer.remove(p.mesh);
+          return false;
+        }
+        return true;
+      });
+    }
+
     if (this.mode === "title") {
       // Lively idle scene: gentle camera drift + happy bobbing passengers & convertible idle bounce!
       this.camera.position.x = 4.5 + Math.sin(elapsed * 0.16) * 0.85;
@@ -1751,10 +2751,12 @@ export class World3D {
       if (this.driveInput.right) moving += 1;
 
       if (moving !== 0) {
-        let maxX = LANDMARKS[3].x;
+        let maxX = LANDMARKS[5].x;
         if (!this.cleared.room) maxX = LANDMARKS[0].x;
         else if (!this.cleared.pmp) maxX = LANDMARKS[1].x;
         else if (!this.cleared.august) maxX = LANDMARKS[2].x;
+        else if (!this.cleared.jeju) maxX = LANDMARKS[3].x;
+        else if (!this.cleared.cozy) maxX = LANDMARKS[4].x;
 
         this.truckX = Math.max(-2, Math.min(maxX, this.truckX + moving * speed * dt));
         this.truck.position.x = this.truckX;
@@ -1779,7 +2781,16 @@ export class World3D {
       this.camera.position.z += (targetCamZ - this.camera.position.z) * 0.18;
     } else if (this.mode === "showcase") {
       // Ultra-gentle cinematic breathing (zero motion sickness while reading!)
-      const cx = this.showcaseTargetId === "room" ? 12 : this.showcaseTargetId === "pmp" ? 30 : 48;
+      const cx =
+        this.showcaseTargetId === "room"
+          ? 12
+          : this.showcaseTargetId === "pmp"
+          ? 30
+          : this.showcaseTargetId === "august"
+          ? 48
+          : this.showcaseTargetId === "jeju"
+          ? 66
+          : 84;
       const cz = -6.8;
       const angle = 0.92 + Math.sin(elapsed * 0.14) * 0.055;
       const radius = 9.4;
@@ -1864,6 +2875,171 @@ export class World3D {
         this.pmpActive = false;
         this.clearPmpOrbs();
         if (this.onPmpFinish) this.onPmpFinish(this.pmpScore);
+      }
+    } else if (this.mode === "jeju" && this.jejuActive) {
+      // 9.81 JEJU COASTAL RACING LOOP (True Behind-the-Car 3D Chase View!)
+      const steerSpeed = 6.8;
+      let steerDir = 0;
+      if (this.driveInput.left) steerDir -= 1;
+      if (this.driveInput.right) steerDir += 1;
+
+      this.jejuCarX = Math.max(-1.95, Math.min(1.95, this.jejuCarX + steerDir * steerSpeed * dt));
+      this.jejuVan.position.x += (this.jejuCarX - this.jejuVan.position.x) * 0.22;
+      // Realistic body roll & suspension bounce
+      const targetRoll = -steerDir * 0.12;
+      this.jejuVanBody.rotation.z += (targetRoll - this.jejuVanBody.rotation.z) * 0.2;
+      this.jejuVanBody.position.y = Math.abs(Math.sin(elapsed * 22)) * 0.03;
+      this.jejuWheels.forEach((w) => {
+        w.rotation.x -= dt * 16;
+      });
+
+      // Turbo boost decay & smooth chase camera follow
+      if (this.jejuBoostTimer > 0) {
+        this.jejuBoostTimer -= dt;
+        this.jejuSpeed = 25;
+        if (this.jejuBoostTimer <= 0) {
+          gsap.to(this.camera, {
+            fov: 44,
+            duration: 0.4,
+            onUpdate: () => this.camera.updateProjectionMatrix(),
+          });
+        }
+      } else {
+        this.jejuSpeed += (16.5 - this.jejuSpeed) * 0.08;
+      }
+
+      this.camera.position.x += (66 + this.jejuVan.position.x * 0.42 - this.camera.position.x) * 0.14;
+      this.lookAtTarget.x += (66 + this.jejuVan.position.x * 0.35 - this.lookAtTarget.x) * 0.14;
+
+      // Scroll curbs, lane dashes, tangerine trees, & wind turbines toward camera!
+      this.jejuScrollProps.forEach((obj) => {
+        obj.position.z += this.jejuSpeed * dt;
+        if (obj.position.z > 3.2) {
+          obj.position.z -= this.jejuTrackLen;
+        }
+      });
+      this.jejuTurbineBlades.forEach((hub) => {
+        hub.rotation.z -= dt * 2.4;
+      });
+
+      // Countdown & 60fps Mario-Kart track spawning (Coins in lines of 3, Turbo Boost Pads, Cones — ZERO CanvasTexture!)
+      this.jejuDist += this.jejuSpeed * dt;
+      this.jejuTimeLeft = Math.max(0, this.jejuTimeLeft - dt);
+      this.jejuSpawnTimer -= dt;
+      if (this.jejuSpawnTimer <= 0 && this.jejuTimeLeft > 1.2) {
+        this.jejuSpawnTimer = 0.72;
+        const lanes = [-1.8, 0, 1.8];
+        const laneX = lanes[Math.floor(Math.random() * lanes.length)];
+        const r = Math.random();
+
+        if (r < 0.24) {
+          // Flat painted glowing Mario-Kart neon chevron boost strip on the asphalt!
+          const pad = new THREE.Mesh(this.jejuGeoBoost, this.jejuMatBoost);
+          pad.rotation.x = -Math.PI / 2;
+          pad.position.set(laneX, 0.255, -36);
+          this.jejuItemsLayer.add(pad);
+          this.jejuItems.push({ mesh: pad, shape: pad, kind: "boost" });
+        } else if (r < 0.72) {
+          // Classic Mario-Kart 3-Coin Chain along one lane!
+          for (let c = 0; c < 3; c++) {
+            const coin = new THREE.Mesh(this.jejuGeoCoin, this.jejuMatCoin);
+            coin.rotation.x = Math.PI / 2;
+            coin.position.set(laneX, 0.72, -34 - c * 2.2);
+            this.jejuItemsLayer.add(coin);
+            this.jejuItems.push({ mesh: coin, shape: coin, kind: "coin" });
+          }
+        } else {
+          // Crisp Orange/White Traffic Cone to weave around!
+          const coneGroup = new THREE.Group();
+          const cone = new THREE.Mesh(this.jejuGeoCone, this.jejuMatCone);
+          cone.position.y = 0.39;
+          const ring = new THREE.Mesh(this.jejuGeoConeRing, this.jejuMatConeRing);
+          ring.position.y = 0.42;
+          coneGroup.add(cone, ring);
+          coneGroup.position.set(laneX, 0.24, -36);
+          this.jejuItemsLayer.add(coneGroup);
+          this.jejuItems.push({ mesh: coneGroup, shape: cone, kind: "bad" });
+        }
+      }
+
+      // Update 3 Mario-Kart Rival Karts & Live Race Position (4th -> 1st!)
+      let aheadCount = 0;
+      this.jejuRivals.forEach((rival) => {
+        rival.dist += rival.baseSpeed * dt;
+        const relZ = this.jejuDist - rival.dist; // negative = rival is ahead of player
+        if (rival.dist > this.jejuDist) {
+          aheadCount += 1;
+        } else if (!rival.passed) {
+          rival.passed = true;
+          if (this.onJejuHit) this.onJejuHit("overtake", "超車成功！");
+        }
+
+        if (relZ > -38 && relZ < 4.5) {
+          rival.mesh.visible = true;
+          rival.mesh.position.set(rival.laneX, 0.24, relZ + 0.4);
+          // Bump rival if player clips them
+          if (Math.abs(relZ) < 1.35 && Math.abs(rival.laneX - this.jejuVan.position.x) < 1.0) {
+            this.jejuSpeed = Math.max(10.5, this.jejuSpeed - 4.5);
+            rival.dist += 1.6;
+            this.pulseJejuVan("bad");
+            if (this.onJejuHit) this.onJejuHit("bad", "擦撞超車！", 0);
+          }
+        } else {
+          rival.mesh.visible = false;
+        }
+      });
+      this.jejuRank = 1 + aheadCount;
+
+      // Move & collide racing items
+      this.jejuItems = this.jejuItems.filter((item) => {
+        item.mesh.position.z += this.jejuSpeed * dt;
+        if (item.kind === "coin") item.mesh.rotation.z += dt * 4.5;
+
+        const hit =
+          Math.abs(item.mesh.position.z - this.jejuVan.position.z) < 1.35 &&
+          Math.abs(item.mesh.position.x - this.jejuVan.position.x) < 1.05;
+
+        if (hit) {
+          if (item.kind === "coin") {
+            this.jejuCoins += 1;
+            this.jejuSpeed = Math.min(20, this.jejuSpeed + 0.45);
+            this.pulseJejuVan("good");
+            if (this.onJejuHit) this.onJejuHit("coin", "+1 金幣", 1);
+          } else if (item.kind === "boost") {
+            this.jejuCoins += 3;
+            this.pulseJejuVan("boost");
+            if (this.onJejuHit) this.onJejuHit("boost", "TURBO!", 3);
+          } else {
+            this.jejuSpeed = 9.5;
+            this.pulseJejuVan("bad");
+            if (this.onJejuHit) this.onJejuHit("bad", "減速！", 0);
+          }
+          this.jejuItemsLayer.remove(item.mesh);
+          return false;
+        }
+        if (item.mesh.position.z > 4.2) {
+          this.jejuItemsLayer.remove(item.mesh);
+          return false;
+        }
+        return true;
+      });
+
+      if (this.onJejuUpdate) this.onJejuUpdate(this.jejuTimeLeft, this.jejuCoins, this.jejuRank);
+
+      if (this.jejuTimeLeft <= 0) {
+        this.jejuActive = false;
+        this.clearJejuItems();
+        this.jejuRivals.forEach((r) => {
+          r.mesh.visible = false;
+        });
+        if (this.camera.fov !== 44) {
+          gsap.to(this.camera, {
+            fov: 44,
+            duration: 0.35,
+            onUpdate: () => this.camera.updateProjectionMatrix(),
+          });
+        }
+        if (this.onJejuFinish) this.onJejuFinish(this.jejuRank, this.jejuCoins);
       }
     }
 

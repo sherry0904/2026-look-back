@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>2026 我們的環海公路旅行</title>
+  <title>2026 我們的公路旅行</title>
   <style>
     html, body { background: #0b1021; color: #f8fafc; margin: 0; }
   </style>
@@ -41,7 +41,7 @@
       <div class="hud-right">
         <div class="album-counter" id="albumCounter">
           <i data-lucide="book-open"></i>
-          <span>回憶冊 <strong id="albumCountVal">0</strong>/3</span>
+          <span>回憶冊 <strong id="albumCountVal">0</strong>/5</span>
         </div>
         <button class="hud-btn dev-toggle-btn" id="devToggleBtn" type="button" title="開發測試跳關">
           <span>DEV 跳關</span>
@@ -61,7 +61,7 @@
     <div class="overlay-layer active" id="layerTitle">
       <div class="title-glass-card">
         <div class="eyebrow">2025.11 ➔ 2027.01 // 雙人年度旅程</div>
-        <h1>2026 <span class="c-cyan">環海公路</span><span class="c-pink">旅行</span></h1>
+        <h1>2026 <span class="c-cyan">我們的</span><span class="c-pink">公路旅行</span></h1>
         <p>坐上我們的敞篷小車，沿著這條海景公路重溫一年來一起走過的每個站點——終點站，還藏著一份 <strong>2027 的秘密約定</strong>。</p>
         <button class="skew-cta" id="btnStart" type="button">
           <span>▶ 繫好安全帶，出發！</span>
@@ -203,6 +203,66 @@
       </div>
     </div>
 
+    <!-- LAYER 3.8: 2026.09.12-09.17 JEJU ISLAND 9.81 MARIO-KART RACING -->
+    <div class="overlay-layer" id="layerJeju">
+      <div class="pmp-brief-card" id="jejuBriefCard">
+        <div class="eyebrow">2026.09.12 – 09.17 // 濟州島 9.81 賽道</div>
+        <h2>踩上加速帶、超越前車，搶下第 1 名！</h2>
+        <p>用左下角 ◀ ▶ 切換車道：吃成排金幣、踩藍色加速帶渦輪衝刺、閃開三角錐並超越前面的兔兔車與對手！</p>
+        <button class="skew-cta" id="btnStartJeju" type="button">
+          <span>上賽道準備！</span>
+        </button>
+      </div>
+
+      <div class="pmp-countdown hidden" id="jejuCountdown">3</div>
+      <div class="pmp-result-card hidden" id="jejuResultCard">
+        <div class="eyebrow">9.81 FINISH // 衝線抵達</div>
+        <div class="result-score-row">
+          <span class="result-score-num" id="jejuFinalScore">1st</span>
+          <span class="result-score-unit" id="jejuFinalUnit">名 ・ 金幣 18</span>
+        </div>
+        <div class="result-rank" id="jejuFinalRank">稱號：9.81 濟州冠軍車神</div>
+        <button class="skew-cta small" id="btnJejuToKeepsake" type="button">
+          <span>打開這段回憶 ➔</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- LAYER 3.9: 2026.10-12 COZY LIVING ROOM (一個人的客廳，兩個人的燈) -->
+    <div class="overlay-layer" id="layerCozy">
+      <div class="aug-choice-dock" id="cozyDock">
+        <div class="aug-dock-top">
+          <span class="aug-zone-pill" id="cozyZonePill">2026.10 – 12 · 客廳</span>
+          <p class="aug-story-text" id="cozyStoryText">
+            今年你工作真的好忙，平日加班、週末有時也在忙。偶爾自己待在客廳，會覺得家裡有點太安靜、有點想你。
+          </p>
+        </div>
+
+        <!-- Beat 1: Two real choices — keep working overtime (up to 3x!) OR turn off light & come home -->
+        <div class="aug-choices-row" id="cozyBeat1Row">
+          <button class="aug-choice-btn" id="btnCozyOvertime" type="button">再加班一下，把這個改完⋯⋯</button>
+          <button class="aug-choice-btn primary" id="btnCozyComeHome" type="button">
+            關掉加班燈，回家陪你 ➔
+          </button>
+        </div>
+
+        <!-- Beat 2: Light up the 3 cute home moments -->
+        <div class="cozy-moments-row hidden" id="cozyBeat2Row">
+          <button class="aug-choice-btn cozy-moment-btn" data-moment="cook" type="button">挑戰沒做過的菜</button>
+          <button class="aug-choice-btn cozy-moment-btn" data-moment="drama" type="button">一起窩在家裡追劇</button>
+          <button class="aug-choice-btn cozy-moment-btn" data-moment="goodnight" type="button">睡前的我愛你跟晚安</button>
+        </div>
+
+        <!-- Beat 3: Sweet 2027 calendar teaser + open keepsake -->
+        <div class="aug-done-row hidden" id="cozyBeat3Row">
+          <span class="aug-done-note">2027 的行事曆，要先偷偷幫我留幾個空位喔！</span>
+          <button class="skew-cta small" id="btnCozyToKeepsake" type="button">
+            <span>打開這段回憶 ➔</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- LAYER 4: 2027 CHOREOGRAPHED FINALE RITUAL -->
     <div class="overlay-layer" id="layerFinale">
       <!-- Step A: Wax-Sealed Navy & Gold Envelope with Real 3D Flap & Sliding Letter -->
@@ -294,6 +354,8 @@
       <button class="dev-chip" data-jump="room" type="button">第1段・往南港</button>
       <button class="dev-chip" data-jump="pmp" type="button">第2段・往PMP</button>
       <button class="dev-chip" data-jump="august" type="button">第3段・往八月</button>
+      <button class="dev-chip" data-jump="jeju" type="button">第4段・往濟州</button>
+      <button class="dev-chip" data-jump="cozy" type="button">第5段・往客廳</button>
       <button class="dev-chip" data-jump="finale" type="button">終點段・往2027</button>
     </div>
 

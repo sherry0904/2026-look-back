@@ -84,6 +84,25 @@ const BGM_TRACKS = {
     vol: 0.075,
     warmPad: true,
   },
+  // Breezy, exhilarating Mario-Kart-style sunny coastal racing beat for 2026.09 Jeju 9.81 Park!
+  jeju: {
+    stepMs: 175,
+    melody: [
+      659.25, 0, 783.99, 880.0, 1046.5, 0, 880.0, 783.99,
+      698.46, 0, 880.0, 783.99, 659.25, 0, 587.33, 0,
+      523.25, 659.25, 783.99, 0, 880.0, 987.77, 1046.5, 0,
+      987.77, 880.0, 783.99, 659.25, 783.99, 0, 0, 0,
+    ],
+    bass: [
+      130.81, 0, 196.0, 0, 130.81, 0, 196.0, 0,
+      174.61, 0, 130.81, 0, 196.0, 0, 196.0, 0,
+      130.81, 0, 196.0, 0, 174.61, 0, 220.0, 0,
+      196.0, 0, 196.0, 0, 130.81, 0, 0, 0,
+    ],
+    wave: "triangle",
+    vol: 0.085,
+    warmPad: false,
+  },
   // Dreamy warm music-box chime for 2027 starry finale
   finale: {
     stepMs: 360,
