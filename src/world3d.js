@@ -645,28 +645,84 @@ export class World3D {
     this.augustGroup.position.set(cx, 0, cz);
     this.augObjects = {};
 
-    // Island base plinth + soft twilight blue rim
+    // Island base plinth + soft twilight blue rim (wider to clearly separate Home vs ER!)
     const plinth = new THREE.Mesh(
-      new RoundedBoxGeometry(7.2, 0.9, 5.8, 4, 0.16),
+      new RoundedBoxGeometry(7.8, 0.9, 5.8, 4, 0.16),
       new THREE.MeshStandardMaterial({ color: 0x26324d, roughness: 0.78 })
     );
     plinth.position.y = -0.48;
     plinth.receiveShadow = true;
     this.augustGroup.add(plinth);
 
-    const floor = new THREE.Mesh(
-      new RoundedBoxGeometry(6.8, 0.18, 5.4, 2, 0.05),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.75 })
+    // ZONE A (LEFT): Warm Wood Floor — Home Zone (溫暖的家)
+    const homeFloor = new THREE.Mesh(
+      new RoundedBoxGeometry(3.55, 0.18, 5.3, 2, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0xe6ccb2, roughness: 0.8 })
     );
-    floor.position.y = 0.08;
-    floor.receiveShadow = true;
-    this.augustGroup.add(floor);
+    homeFloor.position.set(-1.82, 0.08, 0);
+    homeFloor.receiveShadow = true;
+    this.augustGroup.add(homeFloor);
 
-    // 1. Left: Birthday Cake Group
+    // Cozy cream rug under home sofa
+    const homeRug = new THREE.Mesh(
+      new RoundedBoxGeometry(2.3, 0.04, 1.85, 2, 0.02),
+      new THREE.MeshStandardMaterial({ color: 0xfff8eb, roughness: 0.95 })
+    );
+    homeRug.position.set(-1.85, 0.18, 0.95);
+    this.augustGroup.add(homeRug);
+
+    // ZONE B (RIGHT): Cool Clinical Tile Floor — Hospital ER Zone (凌晨急診室)
+    const erFloor = new THREE.Mesh(
+      new RoundedBoxGeometry(3.55, 0.18, 5.3, 2, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.55 })
+    );
+    erFloor.position.set(1.82, 0.08, 0);
+    erFloor.receiveShadow = true;
+    this.augustGroup.add(erFloor);
+
+    // Clear Center Zone Divider Rail
+    const divider = new THREE.Mesh(
+      new RoundedBoxGeometry(0.14, 0.65, 4.6, 2, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 })
+    );
+    divider.position.set(0, 0.42, -0.2);
+    divider.castShadow = true;
+    this.augustGroup.add(divider);
+
+    // ER Back Wall with Crisp 3D Red Cross Hospital Sign!
+    const erWall = new THREE.Mesh(
+      new RoundedBoxGeometry(3.35, 1.55, 0.16, 2, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })
+    );
+    erWall.position.set(1.82, 0.92, -2.42);
+    erWall.receiveShadow = true;
+    this.augustGroup.add(erWall);
+
+    const crossMat = new THREE.MeshStandardMaterial({
+      color: 0xef4444,
+      emissive: 0xdc2626,
+      emissiveIntensity: 0.45,
+    });
+    const crossV = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.58, 0.08, 2, 0.02), crossMat);
+    crossV.position.set(1.82, 1.15, -2.31);
+    const crossH = new THREE.Mesh(new RoundedBoxGeometry(0.58, 0.18, 0.08, 2, 0.02), crossMat);
+    crossH.position.set(1.82, 1.15, -2.31);
+    this.augustGroup.add(crossV, crossH);
+
+    // Home Back Accent Wall (Warm Cream)
+    const homeWall = new THREE.Mesh(
+      new RoundedBoxGeometry(3.35, 1.35, 0.16, 2, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 })
+    );
+    homeWall.position.set(-1.82, 0.82, -2.42);
+    homeWall.receiveShadow = true;
+    this.augustGroup.add(homeWall);
+
+    // 1. HOME ZONE BACK-LEFT: Birthday Cake on Round Wood Table
     const cakeGroup = new THREE.Group();
-    cakeGroup.position.set(-2.2, 0.18, -1.1);
+    cakeGroup.position.set(-2.05, 0.18, -1.32);
     const bTable = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.55, 0.55, 0.08, 18),
+      new THREE.CylinderGeometry(0.54, 0.54, 0.08, 18),
       new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.6 })
     );
     bTable.position.y = 0.67;
@@ -679,13 +735,13 @@ export class World3D {
     bLeg.position.y = 0.34;
     cakeGroup.add(bLeg);
     const cakeBase = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.32, 0.34, 0.28, 16),
+      new THREE.CylinderGeometry(0.31, 0.33, 0.28, 16),
       new THREE.MeshStandardMaterial({ color: 0xfff8eb, roughness: 0.7 })
     );
     cakeBase.position.y = 0.85;
     cakeGroup.add(cakeBase);
     const frosting = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.33, 0.33, 0.09, 16),
+      new THREE.CylinderGeometry(0.32, 0.32, 0.09, 16),
       new THREE.MeshStandardMaterial({ color: 0xff8fa3, roughness: 0.6 })
     );
     frosting.position.y = 0.98;
@@ -705,35 +761,89 @@ export class World3D {
     this.augustGroup.add(cakeGroup);
     this.augObjects.cake = { group: cakeGroup, yOffset: 1.65 };
 
-    // 2. Center: ER Bed Group
-    const bedGroup = new THREE.Group();
-    bedGroup.position.set(-0.2, 0.18, -0.45);
-    const bedFrame = new THREE.Mesh(
-      new RoundedBoxGeometry(1.5, 0.35, 2.3, 3, 0.08),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 })
+    // 2. HOME ZONE FRONT-LEFT: White Home Recovery Sofa + Warm Dawn Floor Lamp
+    const sofaGroup = new THREE.Group();
+    sofaGroup.position.set(-1.82, 0.18, 0.95);
+    const sofaMat = new THREE.MeshStandardMaterial({ color: 0xfaf6ef, roughness: 0.9 });
+    const rSofa = new THREE.Mesh(new RoundedBoxGeometry(1.65, 0.42, 0.96, 3, 0.12), sofaMat);
+    rSofa.position.y = 0.22;
+    rSofa.castShadow = true;
+    sofaGroup.add(rSofa);
+    const rBack = new THREE.Mesh(new RoundedBoxGeometry(1.65, 0.66, 0.28, 3, 0.1), sofaMat);
+    rBack.position.set(0, 0.56, -0.35);
+    sofaGroup.add(rBack);
+    this.augustGroup.add(sofaGroup);
+    this.augObjects.sofa = { group: sofaGroup, yOffset: 1.45 };
+
+    // Warm Home Floor Lamp beside the Sofa
+    const lPole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.035, 1.85, 8),
+      new THREE.MeshStandardMaterial({ color: 0xd4a373, metalness: 0.4 })
     );
-    bedFrame.position.y = 0.37;
-    bedFrame.castShadow = true;
-    bedGroup.add(bedFrame);
+    lPole.position.set(-3.08, 1.05, 0.25);
+    this.augustGroup.add(lPole);
+
+    this.augustLampShadeMat = new THREE.MeshStandardMaterial({
+      color: 0xfff3b0,
+      emissive: 0xffb703,
+      emissiveIntensity: 0.45,
+    });
+    const lShade = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.38, 0.42, 16), this.augustLampShadeMat);
+    lShade.position.set(-3.08, 2.0, 0.25);
+    this.augustGroup.add(lShade);
+
+    this.augustSofaLight = new THREE.PointLight(0xffcb77, 0.9, 12, 1.4);
+    this.augustSofaLight.position.set(-2.3, 2.5, 0.3);
+    this.augustGroup.add(this.augustSofaLight);
+
+    // 3. ER ZONE CENTER-RIGHT: Elevated Upright Hospital Bed (床頭升到最高坐躺！)
+    const bedGroup = new THREE.Group();
+    bedGroup.position.set(1.42, 0.18, -0.15);
+    const bedFrameMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+    const bedBase = new THREE.Mesh(new RoundedBoxGeometry(1.48, 0.36, 2.15, 3, 0.08), bedFrameMat);
+    bedBase.position.y = 0.34;
+    bedBase.castShadow = true;
+    bedGroup.add(bedBase);
+
+    // Raised Hospital Backrest (~65 deg upright so he SITS PROPPED UP, never flat!)
+    const bedBackrest = new THREE.Mesh(new RoundedBoxGeometry(1.42, 1.08, 0.26, 3, 0.08), bedFrameMat);
+    bedBackrest.position.set(0, 0.92, -0.78);
+    bedBackrest.rotation.x = -0.32;
+    bedBackrest.castShadow = true;
+    bedGroup.add(bedBackrest);
+
+    // Side safety rails (distinctly hospital ER bed!)
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.55, roughness: 0.35 });
+    [-0.75, 0.75].forEach((rx) => {
+      const sideRail = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.26, 1.15, 2, 0.02), railMat);
+      sideRail.position.set(rx, 0.62, 0.15);
+      bedGroup.add(sideRail);
+    });
+
+    // Hospital Blue Blanket over Lower Half (legs)
     const blanket = new THREE.Mesh(
-      new RoundedBoxGeometry(1.42, 0.22, 1.55, 3, 0.08),
+      new RoundedBoxGeometry(1.36, 0.24, 1.25, 3, 0.08),
       new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.85 })
     );
-    blanket.position.set(0, 0.58, 0.35);
+    blanket.position.set(0, 0.56, 0.42);
     blanket.castShadow = true;
     bedGroup.add(blanket);
-    const pillow = new THREE.Mesh(
-      new RoundedBoxGeometry(0.9, 0.18, 0.46, 3, 0.07),
-      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.9 })
-    );
-    pillow.position.set(0, 0.64, -0.72);
-    bedGroup.add(pillow);
-    this.augustGroup.add(bedGroup);
-    this.augObjects.bed = { group: bedGroup, yOffset: 1.35 };
 
-    // 3. IV Stand Group
+    // Upright Pillow Propped Against Raised Backrest
+    const pillow = new THREE.Mesh(
+      new RoundedBoxGeometry(0.92, 0.5, 0.2, 3, 0.07),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 })
+    );
+    pillow.position.set(0, 0.96, -0.6);
+    pillow.rotation.x = -0.32;
+    bedGroup.add(pillow);
+
+    this.augustGroup.add(bedGroup);
+    this.augObjects.bed = { group: bedGroup, yOffset: 1.7 };
+
+    // 4. ER ZONE: IV Stand beside Raised Bed
     const ivGroup = new THREE.Group();
-    ivGroup.position.set(-1.15, 0.18, -1.35);
+    ivGroup.position.set(0.48, 0.18, -1.15);
     const ivPole = new THREE.Mesh(
       new THREE.CylinderGeometry(0.03, 0.03, 2.1, 8),
       new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6 })
@@ -742,16 +852,16 @@ export class World3D {
     ivGroup.add(ivPole);
     const ivBag = new THREE.Mesh(
       new RoundedBoxGeometry(0.22, 0.34, 0.1, 2, 0.03),
-      new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x38bdf8, emissiveIntensity: 0.5 })
+      new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x38bdf8, emissiveIntensity: 0.55 })
     );
     ivBag.position.set(0.14, 1.85, 0);
     ivGroup.add(ivBag);
     this.augustGroup.add(ivGroup);
     this.augObjects.iv = { group: ivGroup, yOffset: 2.35 };
 
-    // 4. Companion Chair Group
+    // 5. ER ZONE: Wooden Companion Chair beside Bed
     const chairGroup = new THREE.Group();
-    chairGroup.position.set(1.0, 0.18, -0.55);
+    chairGroup.position.set(2.68, 0.18, -0.2);
     const chairMat = new THREE.MeshStandardMaterial({ color: 0xf4a261, roughness: 0.7 });
     const cSeat = new THREE.Mesh(new RoundedBoxGeometry(0.56, 0.1, 0.56, 2, 0.03), chairMat);
     cSeat.position.y = 0.35;
@@ -763,50 +873,13 @@ export class World3D {
     this.augustGroup.add(chairGroup);
     this.augObjects.chair = { group: chairGroup, yOffset: 1.35 };
 
-    // 5. Right Corner: Home Recovery Sofa + Warm Dawn Lamp Group
-    const sofaGroup = new THREE.Group();
-    sofaGroup.position.set(2.2, 0.18, 0.95);
-    const sofaMat = new THREE.MeshStandardMaterial({ color: 0xfaf6ef, roughness: 0.9 });
-    const rSofa = new THREE.Mesh(new RoundedBoxGeometry(1.45, 0.42, 0.92, 3, 0.12), sofaMat);
-    rSofa.position.y = 0.22;
-    rSofa.rotation.y = -0.35;
-    rSofa.castShadow = true;
-    sofaGroup.add(rSofa);
-    const rBack = new THREE.Mesh(new RoundedBoxGeometry(1.45, 0.6, 0.26, 3, 0.1), sofaMat);
-    rBack.position.set(0.11, 0.54, -0.33);
-    rBack.rotation.y = -0.35;
-    sofaGroup.add(rBack);
-    this.augustGroup.add(sofaGroup);
-    this.augObjects.sofa = { group: sofaGroup, yOffset: 1.45 };
-
-    // Warm Recovery Lamp
-    const lPole = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.035, 0.035, 1.85, 8),
-      new THREE.MeshStandardMaterial({ color: 0xd4a373, metalness: 0.4 })
-    );
-    lPole.position.set(2.65, 1.05, -0.95);
-    this.augustGroup.add(lPole);
-
-    this.augustLampShadeMat = new THREE.MeshStandardMaterial({
-      color: 0xfff3b0,
-      emissive: 0xffb703,
-      emissiveIntensity: 0.35,
-    });
-    const lShade = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.38, 0.42, 16), this.augustLampShadeMat);
-    lShade.position.set(2.65, 2.0, -0.95);
-    this.augustGroup.add(lShade);
-
-    this.augustSofaLight = new THREE.PointLight(0xffcb77, 0.5, 15, 1.5);
-    this.augustSofaLight.position.set(2.3, 2.5, -0.4);
-    this.augustGroup.add(this.augustSofaLight);
-
-    // 6. Dynamic Story Lights: Warm Birthday Spotlight + Urgent ER Strobe
-    this.augPartyLight = new THREE.PointLight(0xffd166, 2.2, 8, 1.4);
-    this.augPartyLight.position.set(-1.95, 2.3, -0.7);
+    // 6. Dynamic Story Lights: Warm Home Party Spotlight + Urgent ER Strobe
+    this.augPartyLight = new THREE.PointLight(0xffd166, 2.4, 8, 1.4);
+    this.augPartyLight.position.set(-2.05, 2.35, -0.95);
     this.augustGroup.add(this.augPartyLight);
 
     this.augErStrobeLight = new THREE.PointLight(0xff2e54, 0, 11, 1.4);
-    this.augErStrobeLight.position.set(0.0, 2.7, -0.2);
+    this.augErStrobeLight.position.set(1.55, 2.8, -0.15);
     this.augustGroup.add(this.augErStrobeLight);
     this.augErStrobeActive = false;
 
@@ -857,10 +930,15 @@ export class World3D {
     this.augustGroup.add(this.augBoy);
     this.augustGroup.add(this.augGirl);
 
-    // Attachable Nose Gauze Pad on Boy's Face
+    // Attachable Nose Gauze Pad on Boy's Face (progressively reddens if waiting at home!)
+    this.augGauzeMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0xe2e8f0,
+      emissiveIntensity: 0.35,
+    });
     this.augGauze = new THREE.Mesh(
       new RoundedBoxGeometry(0.22, 0.11, 0.07, 2, 0.02),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe2e8f0, emissiveIntensity: 0.35 })
+      this.augGauzeMat
     );
     this.augGauze.position.set(0, 0.56, 0.24);
     this.augGauze.visible = false;
@@ -887,12 +965,11 @@ export class World3D {
       new RoundedBoxGeometry(0.76, 0.22, 0.52, 3, 0.08),
       new THREE.MeshStandardMaterial({ color: 0xfecdd3, roughness: 0.9 })
     );
-    this.augBlanket.position.set(1.94, 0.56, 0.96);
-    this.augBlanket.rotation.y = -0.35;
+    this.augBlanket.position.set(-2.12, 0.56, 1.05);
     this.augBlanket.visible = false;
     this.augustGroup.add(this.augBlanket);
 
-    // Warm Glowing Floating Heart between them (Step 3 Hand-Hold)
+    // Warm Glowing Floating Heart between them in ER Zone
     this.augHeart = new THREE.Group();
     const heartMat = new THREE.MeshStandardMaterial({
       color: 0xff5a5f,
@@ -908,17 +985,17 @@ export class World3D {
     hBottom.rotation.z = Math.PI;
     hBottom.position.set(0, -0.07, 0);
     this.augHeart.add(hLeft, hRight, hBottom);
-    this.augHeart.position.set(0.7, 1.55, -0.2);
+    this.augHeart.position.set(2.05, 1.65, -0.35);
     this.augHeart.visible = false;
     this.augustGroup.add(this.augHeart);
 
-    // Calming Expanding 3D Breath Halo Ring (Step 4 Deep Breathing)
+    // Calming Expanding 3D Breath Halo Ring around Upright ER Bed
     this.augBreathRing = new THREE.Mesh(
       new THREE.TorusGeometry(0.42, 0.04, 10, 28),
       new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.85 })
     );
     this.augBreathRing.rotation.x = Math.PI / 2;
-    this.augBreathRing.position.set(0, 1.15, -0.15);
+    this.augBreathRing.position.set(1.42, 1.35, -0.45);
     this.augBreathRing.visible = false;
     this.augustGroup.add(this.augBreathRing);
     this.augBreathActive = false;
@@ -928,7 +1005,7 @@ export class World3D {
     this.augustGroup.add(this.augFxLayer);
     this.augParticles = [];
 
-    this.setAugustSceneStage(0);
+    this.setAugustSceneStage("home-cake");
     this.scene.add(this.augustGroup);
   }
 
@@ -954,63 +1031,211 @@ export class World3D {
     }
   }
 
-  setAugustSceneStage(stageIdx) {
-    this.augStageIdx = stageIdx;
-    this.augErStrobeActive = stageIdx === 1 || stageIdx === 2 || stageIdx === 3;
-    this.augBreathActive = stageIdx === 4;
-    if (this.augPartyLight) this.augPartyLight.intensity = stageIdx === 0 ? 2.6 : 0.25;
+  moveAugCharPath(char, waypoints, finalRot, instant = false) {
+    gsap.killTweensOf(char.position);
+    gsap.killTweensOf(char.rotation);
+    if (instant || waypoints.length === 0) {
+      const last = waypoints[waypoints.length - 1];
+      if (last) char.position.set(last.x, last.y, last.z);
+      if (finalRot) char.rotation.set(finalRot.x, finalRot.y, finalRot.z);
+      return;
+    }
+    const tl = gsap.timeline();
+    waypoints.forEach((pt, idx) => {
+      const dur = pt.dur ?? (idx === waypoints.length - 1 ? 0.36 : 0.28);
+      tl.to(char.position, {
+        x: pt.x,
+        y: pt.y,
+        z: pt.z,
+        duration: dur,
+        ease: idx === waypoints.length - 1 ? "power2.out" : "none",
+      });
+    });
+    if (finalRot) {
+      gsap.to(char.rotation, {
+        x: finalRot.x,
+        y: finalRot.y,
+        z: finalRot.z,
+        duration: 0.45,
+        ease: "power2.out",
+      });
+    }
+  }
+
+  setAugustGauzeRedness(level) {
+    if (!this.augGauzeMat) return;
+    // 0 = clean white, 1 = light pink-red stain, 2 = soaked bright red, 3 = deep crimson emergency!
+    const palettes = [
+      { col: 0xffffff, em: 0xe2e8f0, inten: 0.35 },
+      { col: 0xfca5a5, em: 0xf87171, inten: 0.38 },
+      { col: 0xef4444, em: 0xdc2626, inten: 0.55 },
+      { col: 0xb91c1c, em: 0xef4444, inten: 0.85 },
+    ];
+    const p = palettes[Math.max(0, Math.min(3, level))];
+    this.augGauzeMat.color.setHex(p.col);
+    this.augGauzeMat.emissive.setHex(p.em);
+    this.augGauzeMat.emissiveIntensity = p.inten;
+  }
+
+  playAugustCakeAnim(choice) {
+    if (choice === "A") {
+      // Both jump happily together + colorful confetti!
+      gsap.fromTo(this.augBoy.position, { y: 0.2 }, { y: 0.52, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out" });
+      gsap.fromTo(this.augGirl.position, { y: 0.2 }, { y: 0.52, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out" });
+      this.spawnAugustBurst({ x: -2.05, y: 1.5, z: -1.32 }, [0xff5a5f, 0xffd166, 0x38bdf8, 0x4ade80], 24);
+    } else {
+      // Girl leans in to sneak a bite of strawberry cream + playful spin + pink sparkles!
+      gsap.to(this.augGirl.position, { x: -1.55, z: -1.1, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out" });
+      gsap.to(this.augGirl.rotation, { y: this.augGirl.rotation.y + Math.PI * 2, duration: 0.55, ease: "back.out(1.4)" });
+      this.spawnAugustBurst({ x: -2.05, y: 1.45, z: -1.32 }, [0xff8fa3, 0xfff8eb, 0xffd166], 20);
+    }
+  }
+
+  setAugustSceneStage(stageName, instant = false) {
+    const prevStage = this.augStageName;
+    this.augStageName = stageName;
+    const isErAlert = stageName === "er-upright" || stageName === "er-ice" || stageName === "er-gauze-comfort";
+    this.augErStrobeActive = isErAlert;
+    this.augBreathActive = stageName === "er-breathe";
+
+    if (this.augPartyLight) this.augPartyLight.intensity = stageName === "home-cake" ? 2.6 : 0.35;
     if (!this.augErStrobeActive && this.augErStrobeLight) this.augErStrobeLight.intensity = 0;
 
-    if (this.augGauze) this.augGauze.visible = stageIdx >= 1;
-    if (this.augIcePack) this.augIcePack.visible = stageIdx >= 2 && stageIdx <= 4;
-    if (this.augHeart) this.augHeart.visible = stageIdx === 3 || stageIdx === 4;
-    if (this.augBreathRing) this.augBreathRing.visible = stageIdx === 4;
-    if (this.augBlanket) this.augBlanket.visible = stageIdx >= 5;
+    if (this.augGauze) this.augGauze.visible = stageName !== "home-cake";
+    if (this.augIcePack) {
+      this.augIcePack.visible = stageName === "er-ice" || stageName === "er-companion" || stageName === "er-breathe";
+    }
+    if (this.augHeart) this.augHeart.visible = stageName === "er-companion" || stageName === "er-breathe";
+    if (this.augBreathRing) this.augBreathRing.visible = stageName === "er-breathe";
+    if (this.augBlanket) this.augBlanket.visible = stageName === "home-sofa-dawn";
 
-    if (stageIdx === 0) {
-      // Standing happily beside the birthday cake for early birthday celebration
-      gsap.to(this.augBoy.position, { x: -2.55, y: 0.2, z: -0.35, duration: 0.5, ease: "power2.out" });
-      gsap.to(this.augBoy.rotation, { x: 0, y: 0.65, z: 0, duration: 0.5 });
-      gsap.to(this.augGirl.position, { x: -1.3, y: 0.2, z: -0.35, duration: 0.5, ease: "power2.out" });
-      gsap.to(this.augGirl.rotation, { x: 0, y: -0.65, z: 0, duration: 0.5 });
-    } else if (stageIdx === 1) {
-      // Sudden ER nosebleed: Boy lies face-up cleanly ON TOP of the ER bed & pillow!
-      gsap.to(this.augBoy.position, { x: 0.0, y: 0.88, z: -0.05, duration: 0.6, ease: "power2.out" });
-      gsap.to(this.augBoy.rotation, { x: -Math.PI / 2, y: 0, z: 0, duration: 0.6 });
-      gsap.to(this.augGirl.position, { x: 1.05, y: 0.2, z: 0.22, duration: 0.6, ease: "power2.out" });
-      gsap.to(this.augGirl.rotation, { x: 0, y: -1.3, z: 0, duration: 0.6 });
-    } else if (stageIdx === 2) {
-      // Second ER night: Ice pack pops onto forehead!
+    if (stageName === "home-cake") {
+      this.setAugustGauzeRedness(0);
+      // HOME ZONE: Both stand happily beside the pink birthday cake!
+      this.moveAugCharPath(this.augBoy, [{ x: -2.75, y: 0.2, z: -0.78 }], { x: 0, y: 0.55, z: 0 }, instant);
+      this.moveAugCharPath(this.augGirl, [{ x: -1.35, y: 0.2, z: -0.78 }], { x: 0, y: -0.55, z: 0 }, instant);
+    } else if (stageName === "home-bleed") {
+      // HOME ZONE: Walk cleanly AROUND the sofa (never through the backrest!), Boy sits upright on front seat!
+      this.moveAugCharPath(
+        this.augBoy,
+        [
+          { x: -0.62, y: 0.2, z: -0.2, dur: 0.26 },
+          { x: -0.62, y: 0.2, z: 1.65, dur: 0.28 },
+          { x: -2.12, y: 0.56, z: 1.02, dur: 0.34 },
+        ],
+        { x: 0, y: 0.15, z: 0 },
+        instant
+      );
+      this.moveAugCharPath(
+        this.augGirl,
+        [
+          { x: -0.62, y: 0.2, z: 0.35, dur: 0.26 },
+          { x: -0.66, y: 0.2, z: 1.56, dur: 0.34 },
+        ],
+        { x: 0, y: -1.25, z: 0 },
+        instant
+      );
+      this.spawnAugustBurst({ x: -2.12, y: 1.28, z: 1.05 }, [0xef4444, 0xfca5a5, 0xffffff], 14);
+    } else if (stageName === "home-wait-fail") {
+      // Tried waiting at home: Girl steps closer to change gauze, gauze flashes, then red alert bursts!
+      gsap.to(this.augGirl.position, { x: -1.05, z: 1.48, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out" });
+      if (this.augGauze) {
+        gsap.fromTo(this.augGauze.scale, { x: 1.6, y: 1.6, z: 1.6 }, { x: 1, y: 1, z: 1, duration: 0.4, ease: "elastic.out(1, 0.5)" });
+      }
+      this.bounceAugustObject("sofa");
+      this.spawnAugustBurst({ x: -2.12, y: 1.28, z: 1.05 }, [0xffffff, 0xef4444, 0xf87171], 18);
+    } else if (stageName === "er-upright") {
+      // ER doctor replaces soaked gauze with fresh clean white gauze!
+      this.setAugustGauzeRedness(0);
+      // ER ZONE: Walk cleanly AROUND the front opening of the center divider (z = 2.05) into Hospital ER!
+      this.moveAugCharPath(
+        this.augBoy,
+        [
+          { x: -1.1, y: 0.2, z: 2.05, dur: 0.28 },
+          { x: 1.42, y: 0.2, z: 2.05, dur: 0.32 },
+          { x: 1.42, y: 0.72, z: -0.52, dur: 0.36 },
+        ],
+        { x: -0.24, y: 0, z: 0 },
+        instant
+      );
+      this.moveAugCharPath(
+        this.augGirl,
+        [
+          { x: 0.2, y: 0.2, z: 2.05, dur: 0.28 },
+          { x: 2.52, y: 0.2, z: 1.6, dur: 0.28 },
+          { x: 2.52, y: 0.2, z: 0.52, dur: 0.3 },
+        ],
+        { x: 0, y: -1.05, z: 0 },
+        instant
+      );
+      this.bounceAugustObject("bed");
+    } else if (stageName === "er-ice") {
+      // ER ZONE: Ice pack drops from above onto his forehead while sitting upright!
       if (this.augIcePack) {
         gsap.fromTo(
+          this.augIcePack.position,
+          { y: 1.45 },
+          { y: 0.78, duration: 0.42, ease: "bounce.out" }
+        );
+        gsap.fromTo(
           this.augIcePack.scale,
-          { x: 0.1, y: 0.1, z: 0.1 },
-          { x: 1, y: 1, z: 1, duration: 0.45, ease: "back.out(2)" }
+          { x: 0.2, y: 0.2, z: 0.2 },
+          { x: 1, y: 1, z: 1, duration: 0.35, ease: "back.out(2)" }
         );
       }
-      this.spawnAugustBurst({ x: 0.0, y: 1.1, z: -0.25 }, [0x38bdf8, 0xbae6fd, 0xffffff], 16);
-    } else if (stageIdx === 3) {
-      // Girl sits down on the wooden companion chair beside the bed, glowing heart rises!
-      gsap.to(this.augGirl.position, { x: 1.25, y: 0.44, z: -0.22, duration: 0.6, ease: "power2.out" });
-      gsap.to(this.augGirl.rotation, { x: 0, y: -Math.PI / 2, z: 0.12, duration: 0.6 });
+      this.spawnAugustBurst({ x: 1.42, y: 1.5, z: -0.45 }, [0x38bdf8, 0xbae6fd, 0xffffff], 20);
+    } else if (stageName === "er-gauze-comfort") {
+      // ER ZONE: Girl steps closer & gently pats/comforts him while fresh white gauze flashes!
+      gsap.to(this.augGirl.position, { x: 2.32, y: 0.2, z: 0.15, duration: 0.35, ease: "power2.out" });
+      gsap.fromTo(this.augGirl.rotation, { z: 0 }, { z: 0.14, duration: 0.25, yoyo: true, repeat: 1 });
+      if (this.augGauze) {
+        gsap.fromTo(this.augGauze.scale, { x: 1.65, y: 1.65, z: 1.65 }, { x: 1, y: 1, z: 1, duration: 0.42, ease: "elastic.out(1, 0.5)" });
+      }
+      this.spawnAugustBurst({ x: 1.42, y: 1.45, z: -0.35 }, [0xffffff, 0xfde68a, 0xfecdd3], 18);
+    } else if (stageName === "er-companion") {
+      // ER ZONE: Girl sits down on the wooden companion chair beside him, glowing heart rises!
+      this.moveAugCharPath(this.augGirl, [{ x: 2.68, y: 0.44, z: -0.2, dur: 0.45 }], { x: 0, y: -Math.PI / 2, z: 0.1 }, instant);
       if (this.augHeart) {
-        this.augHeart.position.set(0.65, 1.48, -0.2);
+        this.augHeart.position.set(2.05, 1.65, -0.32);
         gsap.fromTo(
           this.augHeart.scale,
           { x: 0.1, y: 0.1, z: 0.1 },
           { x: 1, y: 1, z: 1, duration: 0.55, ease: "elastic.out(1, 0.5)" }
         );
       }
-      this.spawnAugustBurst({ x: 0.65, y: 1.45, z: -0.2 }, [0xff5a5f, 0xffd166, 0xfecdd3], 16);
-    } else if (stageIdx === 4) {
-      // Slow breathing stabilizes everything; red ER strobe turns off
-      this.spawnAugustBurst({ x: 0.0, y: 1.2, z: -0.15 }, [0x7dd3fc, 0xffe66d, 0xffffff], 14);
-    } else if (stageIdx >= 5) {
-      // Home recovery: Boy sits UPRIGHT on white sofa with cozy blanket, Girl sits right beside him!
-      gsap.to(this.augBoy.position, { x: 1.92, y: 0.52, z: 0.85, duration: 0.75, ease: "power2.out" });
-      gsap.to(this.augBoy.rotation, { x: 0, y: -0.35, z: 0, duration: 0.75 });
-      gsap.to(this.augGirl.position, { x: 2.52, y: 0.52, z: 1.06, duration: 0.75, ease: "power2.out" });
-      gsap.to(this.augGirl.rotation, { x: 0, y: -0.55, z: 0.06, duration: 0.75 });
+      this.spawnAugustBurst({ x: 2.05, y: 1.65, z: -0.32 }, [0xff5a5f, 0xffd166, 0xfecdd3], 20);
+    } else if (stageName === "er-breathe") {
+      // ER ZONE: Girl sits on companion chair, red strobe stops, calm blue breath rings rise!
+      this.moveAugCharPath(this.augGirl, [{ x: 2.68, y: 0.44, z: -0.2, dur: 0.45 }], { x: 0, y: -Math.PI / 2, z: 0.1 }, instant);
+      this.spawnAugustBurst({ x: 1.42, y: 1.5, z: -0.4 }, [0x7dd3fc, 0xffe66d, 0xffffff], 18);
+    } else if (stageName === "home-sofa-dawn") {
+      // HOME ZONE RETURN: Walk cleanly around the front opening of the center divider back to Home white sofa!
+      const fromEr = prevStage && prevStage.startsWith("er-");
+      this.moveAugCharPath(
+        this.augBoy,
+        fromEr
+          ? [
+              { x: 1.42, y: 0.2, z: 2.05, dur: 0.28 },
+              { x: -2.12, y: 0.2, z: 2.05, dur: 0.34 },
+              { x: -2.12, y: 0.56, z: 1.02, dur: 0.32 },
+            ]
+          : [{ x: -2.12, y: 0.56, z: 1.02, dur: 0.4 }],
+        { x: 0, y: 0.1, z: 0 },
+        instant
+      );
+      this.moveAugCharPath(
+        this.augGirl,
+        fromEr
+          ? [
+              { x: 2.2, y: 0.2, z: 2.05, dur: 0.28 },
+              { x: -1.48, y: 0.2, z: 2.05, dur: 0.36 },
+              { x: -1.48, y: 0.56, z: 1.02, dur: 0.32 },
+            ]
+          : [{ x: -1.48, y: 0.56, z: 1.02, dur: 0.4 }],
+        { x: 0, y: -0.18, z: 0.05 },
+        instant
+      );
+      this.bounceAugustObject("sofa");
     }
   }
 
@@ -1041,11 +1266,11 @@ export class World3D {
     this.mode = "transition";
     this.augustDawnProgress = 0;
     this.setAugustDawnProgress(0);
-    this.setAugustSceneStage(0);
+    this.setAugustSceneStage("home-cake");
     gsap.to(this.camera.position, {
-      x: 48 + 2.1,
-      y: 4.85,
-      z: -6.8 + 7.2,
+      x: 48 + 0.35,
+      y: 5.15,
+      z: -6.8 + 8.1,
       duration: 1.0,
       ease: "power3.inOut",
       onComplete: () => {
@@ -1053,9 +1278,9 @@ export class World3D {
       },
     });
     gsap.to(this.lookAtTarget, {
-      x: 48 + 0.1,
-      y: 0.78,
-      z: -6.8 + 0.1,
+      x: 48,
+      y: 0.25,
+      z: -6.8 + 0.65,
       duration: 1.0,
       ease: "power3.inOut",
     });

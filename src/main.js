@@ -550,131 +550,131 @@ btnPmpToKeepsake.addEventListener("click", () => {
 });
 
 /* =========================================
-   STAGE 3: 2026.08 AUGUST GUARDIAN NIGHT (DIRECT-ON-ISLAND)
+   STAGE 3: 2026.08 AUGUST GUARDIAN NIGHT (TWO-ZONE HOME/ER CHOICE STORY)
 ========================================= */
-const augHotspot = document.getElementById("augHotspot");
-const augHotspotFill = document.getElementById("augHotspotFill");
-const augHotspotText = document.getElementById("augHotspotText");
-const augSubtitleBar = document.getElementById("augSubtitleBar");
-const augClock = document.getElementById("augClock");
+const augChoiceDock = document.getElementById("augChoiceDock");
+const augZonePill = document.getElementById("augZonePill");
 const augCaption = document.getElementById("augCaption");
+const augChoicesRow = document.getElementById("augChoicesRow");
+const augChoiceA = document.getElementById("augChoiceA");
+const augChoiceB = document.getElementById("augChoiceB");
+const augDawnRow = document.getElementById("augDawnRow");
+const augHoldDawnBtn = document.getElementById("augHoldDawnBtn");
+const augDawnFill = document.getElementById("augDawnFill");
+const augDawnLabel = document.getElementById("augDawnLabel");
+const augDoneRow = document.getElementById("augDoneRow");
 const btnAugToKeepsake = document.getElementById("btnAugToKeepsake");
 
-const AUGUST_STEPS = [
+const AUGUST_BEATS = [
   {
-    target: "cake",
-    mode: "cake",
+    id: "cake",
+    zonePill: "22:30 · 溫暖的家",
+    tone: "home",
     bgm: "roadtrip",
-    clock: "22:30",
-    label: "切蛋糕提前慶生！",
-    caption: "八月中剛熬過鼻中膈手術，月底你貼心提前幫我過九月生日——先點蛋糕吧！",
-    popText: "提前生日快樂！",
-    sfx: "good",
+    scene: "home-cake",
+    popAnchor: "cake",
+    caption: "八月中剛熬過鼻中膈手術，月底你貼心提前幫我過九月生日！",
+    optA: { label: "點蠟燭一起切蛋糕！", style: "primary", pop: "提前生日快樂！" },
+    optB: { label: "先偷吃一口草莓奶油～", style: "", pop: "超甜超好吃！" },
   },
   {
-    target: "bed",
-    mode: "alert",
+    id: "home-bleed",
+    zonePill: "01:00 AM · 家裡突發",
+    tone: "alert",
     bgm: "urgent",
-    clock: "01:00 AM",
-    label: "! 鼻血止不住，快換紗布",
-    caption: "才剛提前慶生完，鼻子卻突然大量滲血止不住⋯⋯凌晨緊急衝急診！",
-    popText: "換好紗布！",
-    sfx: "pop",
+    scene: "home-bleed",
+    popAnchor: "sofa",
+    caption: "才剛提前慶生完，鼻子卻突然大量滲血止不住！不能躺平只能坐著⋯⋯",
+    optA: { label: "先在家再撐一下，換紗布觀察", style: "", pop: "還是止不住血！", stayAndFail: true },
+    optB: { label: "不行，凌晨立刻衝急診！", style: "urgent", pop: "馬上出發去醫院！" },
   },
   {
-    target: "iv",
-    mode: "alert",
+    id: "er-second",
+    zonePill: "隔晚 23:30 · 醫院急診",
+    tone: "alert",
     bgm: "urgent",
-    clock: "02:30 AM",
-    label: "冰敷消腫・重新止血",
-    caption: "隔天回家晚上又復發二度急診，鼻孔塞滿止血條又腫又昏沉⋯⋯",
-    popText: "冰敷穩住了！",
-    sfx: "good",
+    scene: "er-upright",
+    popAnchor: "bed",
+    caption: "結果隔天回家晚上又復發二度急診！床頭升到最高坐躺，重塞止血條又腫又昏沉⋯⋯",
+    optA: { label: "拿冰敷袋幫你冰敷消腫", style: "primary", pop: "冰敷舒服多了⋯⋯", nextScene: "er-ice" },
+    optB: { label: "換新紗布、輕拍安撫你", style: "", pop: "有你在安心多了⋯⋯", nextScene: "er-gauze-comfort" },
   },
   {
-    target: "chair",
-    mode: "calm",
+    id: "er-vigil",
+    zonePill: "04:00 AM · 醫院急診",
+    tone: "er",
     bgm: "night",
-    clock: "04:00 AM",
-    label: "坐旁邊握緊手陪你",
-    caption: "無法用鼻子呼吸、連吃東西都好難受，我就坐在病床旁整夜陪著你。",
-    popText: "整夜都在你身邊",
-    sfx: "breathe",
+    scene: null,
+    popAnchor: "chair",
+    caption: "無法用鼻子呼吸、連吃東西都好難受⋯⋯凌晨四點的急診室好安靜。",
+    optA: { label: "坐到旁邊握緊你的手陪你", style: "primary", pop: "整夜都在你身邊", nextScene: "er-companion" },
+    optB: { label: "陪你一起張嘴慢慢深呼吸", style: "", pop: "呼吸慢慢穩下來了", nextScene: "er-breathe" },
   },
   {
-    target: "bed",
-    mode: "calm",
+    id: "home-dawn",
+    zonePill: "06:00 AM · 回到家裡",
+    tone: "dawn",
     bgm: "night",
-    clock: "05:30 AM",
-    label: "張嘴慢慢深呼吸",
-    caption: "慢慢吸氣、慢慢吐氣，出血終於慢慢控制住了，再撐一下就天亮！",
-    popText: "呼吸穩下來了",
-    sfx: "breathe",
-  },
-  {
-    target: "sofa",
-    mode: "dawn",
-    bgm: "night",
+    scene: "home-sofa-dawn",
+    popAnchor: "sofa",
     isHold: true,
-    clock: "06:00 AM",
-    label: "長按・陪你撐到天亮回家",
-    caption: "醫生評估穩定了！長按沙發，帶你撐到天亮回家坐著睡沙發休養～",
-    popText: "早安，終於天亮了！",
-    sfx: "clear",
+    caption: "早上醫生評估控制住了！回家只能坐著睡沙發休養——長按陪你一起撐到天亮吧！",
   },
 ];
 
-let augStepIdx = 0;
+let augBeatIdx = 0;
+let augWaitTries = 0;
 let augTrackAnimId = null;
 let augHoldAnimId = null;
 let augHoldStartTs = 0;
 let augBusy = false;
 let augDone = false;
 
-function spawnAugustPop(text, isGood = true) {
-  const step = AUGUST_STEPS[Math.min(augStepIdx, AUGUST_STEPS.length - 1)];
-  const pos = world.getAugustObjectScreenPos(step.target);
+function spawnAugustPop(anchorKey, text, isGood = true) {
+  const pos = world.getAugustObjectScreenPos(anchorKey);
   const el = document.createElement("div");
   el.className = `fx-pop ${isGood ? "good" : "bad"}`;
-  el.style.left = `${pos.x}px`;
-  el.style.top = `${Math.max(70, pos.y - 24)}px`;
+  el.style.left = `${Math.max(90, Math.min(window.innerWidth - 90, pos.x))}px`;
+  el.style.top = `${Math.max(72, Math.min(window.innerHeight - 130, pos.y - 12))}px`;
   el.textContent = text;
   fxPopLayer.appendChild(el);
-  setTimeout(() => el.remove(), 800);
+  setTimeout(() => el.remove(), 850);
 }
 
-function updateAugustHotspotPosition() {
-  if (!layers.august.classList.contains("active") || augDone) return;
-  const step = AUGUST_STEPS[augStepIdx];
-  if (step && !augHotspot.classList.contains("hidden")) {
-    const pos = world.getAugustObjectScreenPos(step.target);
-    const clampedX = Math.max(96, Math.min(window.innerWidth - 96, pos.x));
-    const clampedY = Math.max(92, Math.min(window.innerHeight - 78, pos.y));
-    augHotspot.style.left = `${clampedX}px`;
-    augHotspot.style.top = `${clampedY}px`;
-  }
-  augTrackAnimId = requestAnimationFrame(updateAugustHotspotPosition);
-}
-
-function renderAugustStep() {
-  const step = AUGUST_STEPS[augStepIdx];
+function renderAugustBeat() {
+  const beat = AUGUST_BEATS[augBeatIdx];
   augBusy = false;
-  augHotspot.classList.remove("hidden", "mode-cake", "mode-alert", "mode-dawn", "holding");
-  if (step.mode === "cake") augHotspot.classList.add("mode-cake");
-  if (step.mode === "alert") augHotspot.classList.add("mode-alert");
-  if (step.mode === "dawn") augHotspot.classList.add("mode-dawn");
+  augZonePill.textContent = beat.zonePill;
+  augCaption.textContent = beat.caption;
 
-  augHotspotText.textContent = step.label;
-  augHotspotFill.style.width = "0%";
-  augClock.textContent = step.clock;
-  augCaption.textContent = step.caption;
+  augChoiceDock.classList.remove("is-alert", "is-er", "is-dawn");
+  if (beat.tone === "alert") augChoiceDock.classList.add("is-alert");
+  if (beat.tone === "er") augChoiceDock.classList.add("is-er");
+  if (beat.tone === "dawn") augChoiceDock.classList.add("is-dawn");
 
-  augSubtitleBar.classList.toggle("is-alert", step.mode === "alert");
-  augSubtitleBar.classList.toggle("is-dawn", step.mode === "dawn");
-  btnAugToKeepsake.classList.add("hidden");
+  if (beat.bgm) startBgm(beat.bgm);
+  if (beat.scene) world.setAugustSceneStage(beat.scene);
 
-  if (step.bgm) startBgm(step.bgm);
-  hudDynamicStats.innerHTML = `<span class="stat-chip cyan">守護 ${augStepIdx + 1}/${AUGUST_STEPS.length}</span>`;
+  if (beat.isHold) {
+    augChoicesRow.classList.add("hidden");
+    augDawnRow.classList.remove("hidden");
+    augDoneRow.classList.add("hidden");
+    augDawnFill.style.width = "0%";
+    augDawnLabel.textContent = "長按・陪你坐著撐到天亮";
+  } else {
+    augChoicesRow.classList.remove("hidden");
+    augDawnRow.classList.add("hidden");
+    augDoneRow.classList.add("hidden");
+
+    augChoiceA.disabled = false;
+    augChoiceB.disabled = false;
+    augChoiceA.textContent = beat.optA.label;
+    augChoiceB.textContent = beat.optB.label;
+    augChoiceA.className = `aug-choice-btn ${beat.optA.style || ""}`.trim();
+    augChoiceB.className = `aug-choice-btn ${beat.optB.style || ""}`.trim();
+  }
+
+  hudDynamicStats.innerHTML = `<span class="stat-chip cyan">守護 ${augBeatIdx + 1}/${AUGUST_BEATS.length}</span>`;
 }
 
 function enterAugustIsland() {
@@ -683,98 +683,162 @@ function enterAugustIsland() {
   cancelAnimationFrame(augTrackAnimId);
   cancelAnimationFrame(augHoldAnimId);
 
-  augStepIdx = 0;
+  augBeatIdx = 0;
+  augWaitTries = 0;
   augBusy = false;
   augDone = false;
   world.setAugustDawnProgress(0);
 
   setLayer("august", "2026.08", false);
   world.flyToAugustIsland();
-  renderAugustStep();
-  augTrackAnimId = requestAnimationFrame(updateAugustHotspotPosition);
+  renderAugustBeat();
 }
 
-function advanceAugustTapStep() {
+function handleAugustChoice(which) {
   if (augBusy || augDone) return;
-  const step = AUGUST_STEPS[augStepIdx];
-  if (!step || step.isHold) return;
+  const beat = AUGUST_BEATS[augBeatIdx];
+  if (!beat || beat.isHold) return;
+  const opt = which === "A" ? beat.optA : beat.optB;
 
-  augBusy = true;
-  world.bounceAugustObject(step.target);
-  playSfx(step.sfx);
-  spawnAugustPop(step.popText, true);
-  augHotspot.classList.add("hidden");
+  // Special relatable 3-stage escalating anxiety loop: trying to wait it out at home!
+  if (opt.stayAndFail) {
+    augBusy = true;
+    augWaitTries += 1;
+    const tryNum = augWaitTries;
+    playSfx("pop");
+    world.setAugustSceneStage("home-wait-fail");
+    // Brief fresh white flash when changing gauze, then it soaks redder each time!
+    world.setAugustGauzeRedness(Math.max(0, tryNum - 1));
 
-  if (augStepIdx === 0) {
-    // Festive confetti burst right over the birthday cake!
-    world.spawnAugustBurst({ x: -1.95, y: 1.5, z: -0.95 }, [0xff5a5f, 0xffd166, 0x38bdf8, 0x4ade80], 22);
-  } else if (augStepIdx === 1) {
-    // Fresh gauze flash over bed
-    world.spawnAugustBurst({ x: 0.0, y: 1.15, z: -0.2 }, [0xffffff, 0xe0f2fe], 14);
-  } else if (augStepIdx === 2) {
-    // Ice pack & cool sparkles trigger immediately on click
-    world.setAugustSceneStage(2);
-  } else if (augStepIdx === 3) {
-    // Girl sits down on companion chair & glowing heart rises!
-    world.setAugustSceneStage(3);
-  } else if (augStepIdx === 4) {
-    // Calm breathing ring appears & ER strobe turns off!
-    world.setAugustSceneStage(4);
+    const stages = [
+      {
+        waitMsg: "換了新紗布坐著等了十幾分鐘⋯⋯",
+        pop: "怎麼還在滲血？！",
+        failMsg: "換好沒多久又滲出一點紅了⋯⋯怎麼辦，真的會停嗎？",
+        nextBtn: "再換一塊，再觀察五分鐘⋯⋯",
+      },
+      {
+        waitMsg: "趕快再換一塊壓緊一點⋯⋯",
+        pop: "整塊又濕透了！",
+        failMsg: "不行了！整塊紗布又全變紅、手都沾到血，真的越來越慌⋯⋯！",
+        nextBtn: "真的不行嗎⋯再塞緊一點試試看！",
+      },
+      {
+        waitMsg: "最後再試一次把紗布塞緊⋯⋯",
+        pop: "完全止不住血！！",
+        failMsg: "真的撐不住了！紗布整片都紅透了，凌晨快點衝急診才行！！",
+        nextBtn: "完全止不住了，快去急診！",
+      },
+    ];
+    const st = stages[Math.min(tryNum - 1, 2)];
+
+    spawnAugustPop("sofa", st.waitMsg, true);
+    augCaption.textContent = st.waitMsg;
+
+    setTimeout(() => {
+      if (!layers.august.classList.contains("active")) return;
+      shakeScreen();
+      playSfx("bad");
+      world.setAugustGauzeRedness(tryNum);
+      world.spawnAugustBurst({ x: -2.12, y: 1.28, z: 1.05 }, [0xef4444, 0xdc2626, 0xfca5a5], 12 + tryNum * 6);
+      hitFlash.classList.remove("good", "bad");
+      void hitFlash.offsetWidth;
+      hitFlash.classList.add("bad");
+      setTimeout(() => hitFlash.classList.remove("bad"), 260);
+      spawnAugustPop("sofa", st.pop, false);
+      augCaption.textContent = st.failMsg;
+      augChoiceA.textContent = st.nextBtn;
+      if (tryNum >= 3) {
+        augChoiceA.disabled = true;
+      }
+      augBusy = false;
+    }, 650);
+    return;
   }
 
-  // Dramatic emotional twist right after cutting the birthday cake!
-  const delay = augStepIdx === 0 ? 850 : 520;
-  setTimeout(() => {
-    if (!layers.august.classList.contains("active")) return;
-    if (augStepIdx === 0) {
+  augBusy = true;
+  augChoiceA.disabled = true;
+  augChoiceB.disabled = true;
+
+  if (beat.id === "cake") {
+    world.bounceAugustObject("cake");
+    world.playAugustCakeAnim(which);
+    playSfx("good");
+    spawnAugustPop("cake", opt.pop, true);
+
+    setTimeout(() => {
+      if (!layers.august.classList.contains("active")) return;
       shakeScreen();
       playSfx("bad");
       hitFlash.classList.remove("good", "bad");
       void hitFlash.offsetWidth;
       hitFlash.classList.add("bad");
       setTimeout(() => hitFlash.classList.remove("bad"), 240);
-      world.setAugustSceneStage(1);
-    } else if (augStepIdx === 4) {
-      // Move both onto the white home recovery sofa right before Step 5 hold!
-      world.setAugustSceneStage(5);
-    }
-    augStepIdx += 1;
-    renderAugustStep();
-  }, delay);
+      augBeatIdx += 1;
+      renderAugustBeat();
+    }, 850);
+    return;
+  }
+
+  if (beat.id === "home-bleed") {
+    playSfx("pop");
+    spawnAugustPop("sofa", opt.pop, true);
+    setTimeout(() => {
+      if (!layers.august.classList.contains("active")) return;
+      augBeatIdx += 1;
+      renderAugustBeat();
+    }, 450);
+    return;
+  }
+
+  if (opt.nextScene) {
+    world.setAugustSceneStage(opt.nextScene);
+  }
+  playSfx(beat.id === "er-vigil" ? "breathe" : "good");
+  spawnAugustPop(beat.popAnchor, opt.pop, true);
+
+  setTimeout(() => {
+    if (!layers.august.classList.contains("active")) return;
+    augBeatIdx += 1;
+    renderAugustBeat();
+  }, 950);
 }
 
+augChoiceA.addEventListener("click", () => handleAugustChoice("A"));
+augChoiceB.addEventListener("click", () => handleAugustChoice("B"));
+
 function startAugustDawnHold(e) {
-  const step = AUGUST_STEPS[augStepIdx];
-  if (!step || !step.isHold || augDone) return;
+  const beat = AUGUST_BEATS[augBeatIdx];
+  if (!beat || !beat.isHold || augDone) return;
   e.preventDefault();
-  augHotspot.classList.add("holding");
+  augHoldDawnBtn.classList.add("holding");
   augHoldStartTs = performance.now();
   playSfx("pop");
 
   function tick(now) {
     const ratio = Math.min(1, (now - augHoldStartTs) / 1600);
-    augHotspotFill.style.width = `${(ratio * 100).toFixed(1)}%`;
+    augDawnFill.style.width = `${(ratio * 100).toFixed(1)}%`;
     world.setAugustDawnProgress(ratio);
 
     const totalMins = Math.round(6 * 60 + ratio * 60);
     const hh = String(Math.floor(totalMins / 60)).padStart(2, "0");
     const mm = String(totalMins % 60).padStart(2, "0");
-    augClock.textContent = `${hh}:${mm} AM`;
+    augZonePill.textContent = `${hh}:${mm} AM · 回到家裡`;
 
     if (ratio >= 1) {
       augDone = true;
-      augHotspot.classList.remove("holding");
-      augHotspot.classList.add("hidden");
+      augHoldDawnBtn.classList.remove("holding");
+      augDawnRow.classList.add("hidden");
+      augDoneRow.classList.remove("hidden");
       world.bounceAugustObject("sofa");
-      world.spawnAugustBurst({ x: 2.2, y: 1.4, z: 0.9 }, [0xffe66d, 0xffd166, 0xffb703, 0xffffff], 22);
+      world.spawnAugustBurst({ x: -1.82, y: 1.4, z: 0.9 }, [0xffe66d, 0xffd166, 0xffb703, 0xffffff], 24);
       world.cleared.august = true;
       startBgm("finale");
       playSfx("clear");
-      spawnAugustPop("早安，終於天亮了！", true);
-      augClock.textContent = "07:00 AM";
-      augCaption.textContent = "天亮了！終於可以回家坐著睡沙發休養，平安健康就是最好的禮物。";
+      spawnAugustPop("sofa", "早安，終於天亮了！", true);
+      augZonePill.textContent = "07:00 AM · 清晨日出";
+      augCaption.textContent = "終於撐到天亮了！回家坐著睡沙發休養好幾天，一路平安康復～";
       hudDynamicStats.innerHTML = `<span class="stat-chip yellow">天亮康復</span>`;
-      btnAugToKeepsake.classList.remove("hidden");
       return;
     }
     augHoldAnimId = requestAnimationFrame(tick);
@@ -783,23 +847,19 @@ function startAugustDawnHold(e) {
 }
 
 function cancelAugustDawnHold() {
-  const step = AUGUST_STEPS[augStepIdx];
-  if (!step || !step.isHold || augDone) return;
+  const beat = AUGUST_BEATS[augBeatIdx];
+  if (!beat || !beat.isHold || augDone) return;
   cancelAnimationFrame(augHoldAnimId);
-  augHotspot.classList.remove("holding");
-  augHotspotFill.style.width = "0%";
+  augHoldDawnBtn.classList.remove("holding");
+  augDawnFill.style.width = "0%";
   world.setAugustDawnProgress(0);
-  augClock.textContent = "06:00 AM";
+  augZonePill.textContent = "06:00 AM · 回到家裡";
 }
 
-augHotspot.addEventListener("click", () => {
-  const step = AUGUST_STEPS[augStepIdx];
-  if (step && !step.isHold) advanceAugustTapStep();
-});
-augHotspot.addEventListener("pointerdown", startAugustDawnHold);
-augHotspot.addEventListener("pointerup", cancelAugustDawnHold);
-augHotspot.addEventListener("pointerleave", cancelAugustDawnHold);
-augHotspot.addEventListener("pointercancel", cancelAugustDawnHold);
+augHoldDawnBtn.addEventListener("pointerdown", startAugustDawnHold);
+augHoldDawnBtn.addEventListener("pointerup", cancelAugustDawnHold);
+augHoldDawnBtn.addEventListener("pointerleave", cancelAugustDawnHold);
+augHoldDawnBtn.addEventListener("pointercancel", cancelAugustDawnHold);
 
 btnAugToKeepsake.addEventListener("click", () => {
   playSfx("click");
@@ -807,7 +867,7 @@ btnAugToKeepsake.addEventListener("click", () => {
     "august",
     "2026.08",
     "八月守護夜",
-    "八月中動了鼻中膈手術，好不容易撐過住院，卻在八月底提前幫我過九月生日那天晚上突然鼻血止不住，連續兩晚凌晨衝急診。看著你鼻孔腫脹、只能用嘴巴呼吸，昏沉又難進食，回家還得坐著睡沙發，真的超級心疼。雖然那是最驚險的一次提前慶生夜，但能整夜陪在你身邊、一起撐到天亮康復——平安健康，就是我們 2026 最珍貴的禮物。"
+    "八月中動了鼻中膈手術，好不容易撐過住院，卻在八月底提前幫我過九月生日那天晚上突然鼻血止不住，連續兩晚凌晨衝急診。看著你鼻孔腫脹、只能坐著不能躺平、用嘴巴呼吸，昏沉又難進食，回家還得坐著睡沙發，真的超級心疼。雖然那是最驚險的一次提前慶生夜，但能整夜陪在你身邊、一起撐到天亮康復——平安健康，就是我們 2026 最珍貴的禮物。"
   );
 });
 

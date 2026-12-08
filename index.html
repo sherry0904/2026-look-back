@@ -171,21 +171,35 @@
       </div>
     </div>
 
-    <!-- LAYER 3.5: 2026.08 AUGUST GUARDIAN NIGHT (DIRECT-ON-SCENE INTERACTIVE) -->
+    <!-- LAYER 3.5: 2026.08 AUGUST GUARDIAN NIGHT (TWO-ZONE HOME/ER CHOICE DOCK) -->
     <div class="overlay-layer" id="layerAugust">
-      <!-- Floating 3D-tracked interactive hotspot anchored above the active object -->
-      <button class="aug-hotspot-btn hidden" id="augHotspot" type="button">
-        <span class="aug-hotspot-fill" id="augHotspotFill"></span>
-        <span class="aug-hotspot-text" id="augHotspotText">切蛋糕慶生！</span>
-      </button>
+      <div class="aug-choice-dock" id="augChoiceDock">
+        <div class="aug-dock-top">
+          <span class="aug-zone-pill" id="augZonePill">22:30 · 家裡</span>
+          <p class="aug-story-text" id="augCaption">八月中剛熬過鼻中膈手術，月底你貼心提前幫我過九月生日！</p>
+        </div>
 
-      <!-- Slim unobtrusive bottom 1-line subtitle bar (keeps 100% of the island visible) -->
-      <div class="aug-subtitle-bar" id="augSubtitleBar">
-        <span class="aug-clock-pill" id="augClock">22:30</span>
-        <p class="aug-caption" id="augCaption">八月底的慶生夜，先點一下蛋糕一起切蛋糕吧！</p>
-        <button class="skew-cta small hidden" id="btnAugToKeepsake" type="button">
-          <span>打開這段回憶 ➔</span>
-        </button>
+        <!-- Two interactive story choices -->
+        <div class="aug-choices-row" id="augChoicesRow">
+          <button class="aug-choice-btn" id="augChoiceA" type="button">點蠟燭切蛋糕！</button>
+          <button class="aug-choice-btn primary" id="augChoiceB" type="button">先偷吃一口奶油～</button>
+        </div>
+
+        <!-- Final Beat: Hold-to-Dawn bar on Home Sofa -->
+        <div class="aug-dawn-row hidden" id="augDawnRow">
+          <button class="aug-dawn-hold-bar" id="augHoldDawnBtn" type="button">
+            <span class="aug-dawn-fill" id="augDawnFill"></span>
+            <span class="aug-dawn-label" id="augDawnLabel">長按・陪你坐著撐到天亮</span>
+          </button>
+        </div>
+
+        <!-- Dawn Complete CTA -->
+        <div class="aug-done-row hidden" id="augDoneRow">
+          <span class="aug-done-note">天亮了！平安健康就是我們 2026 最珍貴的禮物。</span>
+          <button class="skew-cta small" id="btnAugToKeepsake" type="button">
+            <span>打開這段回憶 ➔</span>
+          </button>
+        </div>
       </div>
     </div>
 
