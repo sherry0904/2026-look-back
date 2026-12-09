@@ -3359,8 +3359,9 @@ export class World3D {
       const radius = Math.hypot(6.4, 8.0);
       const targetCamX = 12 + Math.cos(baseAngle) * radius;
       const targetCamZ = -6.8 + Math.sin(baseAngle) * radius;
-      this.camera.position.x += (targetCamX - this.camera.position.x) * 0.18;
-      this.camera.position.z += (targetCamZ - this.camera.position.z) * 0.18;
+      const smooth = 1 - Math.exp(-16 * dt);
+      this.camera.position.x += (targetCamX - this.camera.position.x) * smooth;
+      this.camera.position.z += (targetCamZ - this.camera.position.z) * smooth;
     } else if (this.mode === "showcase") {
       // Ultra-gentle cinematic breathing (zero motion sickness while reading!)
       const cx =

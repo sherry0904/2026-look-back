@@ -130,7 +130,7 @@ canvas.addEventListener("pointermove", (e) => {
   const dx = e.clientX - lastOrbitX;
   lastOrbitX = e.clientX;
   if (world.mode === "room") {
-    world.roomOrbitOffset = Math.max(-0.45, Math.min(0.45, world.roomOrbitOffset - dx * 0.0032));
+    world.roomOrbitOffset = Math.max(-0.85, Math.min(0.85, world.roomOrbitOffset + dx * 0.0085));
   } else if (world.mode === "lego" && world.legoTurntable) {
     world.legoTurntable.rotation.y += dx * 0.012;
   }
