@@ -2946,10 +2946,10 @@ export class World3D {
     this.mode = "transition";
     this.roomOrbitOffset = 0;
     const baseAngle = Math.atan2(8.0, 6.4);
-    const radius = Math.hypot(6.4, 8.0);
+    const radius = Math.hypot(6.4, 8.0) * 1.1;
     gsap.to(this.camera.position, {
       x: 12 + Math.cos(baseAngle) * radius,
-      y: 6.3,
+      y: 6.9,
       z: -6.8 + Math.sin(baseAngle) * radius,
       duration: 1.0,
       ease: "power3.inOut",
@@ -2959,7 +2959,7 @@ export class World3D {
     });
     gsap.to(this.lookAtTarget, {
       x: 12 - 0.1,
-      y: 0.55,
+      y: 0.12,
       z: -6.8 + 0.35,
       duration: 1.0,
       ease: "power3.inOut",
@@ -3356,7 +3356,7 @@ export class World3D {
       this.lookAtTarget.x += (this.truckX + 1.5 - this.lookAtTarget.x) * 0.09;
     } else if (this.mode === "room") {
       const baseAngle = Math.atan2(8.0, 6.4) + this.roomOrbitOffset;
-      const radius = Math.hypot(6.4, 8.0);
+      const radius = Math.hypot(6.4, 8.0) * 1.1;
       const targetCamX = 12 + Math.cos(baseAngle) * radius;
       const targetCamZ = -6.8 + Math.sin(baseAngle) * radius;
       const smooth = 1 - Math.exp(-16 * dt);
