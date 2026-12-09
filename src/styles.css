@@ -22,6 +22,14 @@ html, body {
   background: #070a15;
   color: #f8fafc;
   font-family: "Noto Sans TC", "Chakra Petch", sans-serif;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+button,
+.dpad-btn,
+.w-arrow {
+  touch-action: manipulation;
 }
 
 /* Portrait Mobile Prompt */

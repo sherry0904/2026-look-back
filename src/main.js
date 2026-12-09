@@ -30,6 +30,24 @@ createIcons({
 
 const viewportShell = document.getElementById("viewportShell");
 const canvas = document.getElementById("webglCanvas");
+// Disable iOS Safari double-tap & pinch zoom across the game viewport
+document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+let lastTouchEndTime = 0;
+document.addEventListener(
+  "touchend",
+  (e) => {
+    const now = Date.now();
+    if (now - lastTouchEndTime <= 300) {
+      e.preventDefault();
+      // Still trigger click on buttons when rapidly tapping arrows/options!
+      const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (btn && !btn.disabled) btn.click();
+    }
+    lastTouchEndTime = now;
+  },
+  { passive: false }
+);
+
 const world = new World3D(canvas);
 
 const hudModePill = document.getElementById("hudModePill");
