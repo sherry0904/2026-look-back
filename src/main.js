@@ -322,13 +322,13 @@ const btnCollectMemory = document.getElementById("btnCollectMemory");
 // 若某張照片人臉偏上或偏下，可微調 position（例如 "center 20%" 往上對齊）
 // =========================================
 const PHOTO_CONFIG = {
-  room: { src: "/photos/room.jpg", position: "center 35%" },
-  lego: { src: "/photos/lego.jpg", position: "center 35%" },
-  pmp: { src: "/photos/pmp.jpg", position: "center 35%" },
-  august: { src: "/photos/august.jpg", position: "center 35%" },
-  jeju: { src: "/photos/jeju.jpg", position: "center 35%" },
-  cozy: { src: "/photos/cozy.jpg", position: "center 35%" },
-  finale: { src: "/photos/finale.jpg", position: "center 35%" },
+  room: { src: "./photos/room.jpg", position: "center 35%" },
+  lego: { src: "./photos/lego.jpg", position: "center 35%" },
+  pmp: { src: "./photos/pmp.jpg", position: "center 35%" },
+  august: { src: "./photos/august.jpg", position: "center 35%" },
+  jeju: { src: "./photos/jeju.jpg", position: "center 35%" },
+  cozy: { src: "./photos/cozy.jpg", position: "center 35%" },
+  finale: { src: "./photos/finale.jpg", position: "center 35%" },
 };
 
 function applyPhotoSlot(imgEl, placeholderEl, key) {

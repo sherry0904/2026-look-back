@@ -28,8 +28,8 @@
 打開 `src/main.js`，搜尋 **`PHOTO_CONFIG`**，直接改 `src` 或 `position`：
 ```js
 const PHOTO_CONFIG = {
-  room: { src: "/photos/room.jpg", position: "center 35%" }, // 數字越小越靠上（例如 20% 防切頭），50% 為正中央
-  lego: { src: "/photos/lego.png", position: "center 30%" }, // 換成 .png 就改副檔名即可
+  room: { src: "./photos/room.jpg", position: "center 35%" }, // 數字越小越靠上（例如 20% 防切頭），50% 為正中央
+  lego: { src: "./photos/lego.png", position: "center 30%" }, // 換成 .png 就改副檔名即可
   ...
 };
 ```
