@@ -1208,8 +1208,8 @@ export class World3D {
     this.resetLegoBuild();
     gsap.to(this.camera.position, {
       x: 30 + 0.5,
-      y: 4.35,
-      z: -6.8 + 8.1,
+      y: 4.95,
+      z: -6.8 + 9.7,
       duration: 1.0,
       ease: "power3.inOut",
       onComplete: () => {
@@ -1218,7 +1218,7 @@ export class World3D {
     });
     gsap.to(this.lookAtTarget, {
       x: 30,
-      y: 0.85,
+      y: 1.05,
       z: -6.8 + 0.35,
       duration: 1.0,
       ease: "power3.inOut",
