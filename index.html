@@ -90,8 +90,11 @@
     <div class="overlay-layer" id="layerShowcase">
       <div class="keepsake-polaroid" id="keepsakeCard">
         <div class="keepsake-photo-area">
-          <i data-lucide="camera"></i>
-          <span>（正式版這裡放你們當時的真實合照）</span>
+          <img class="keepsake-photo-img hidden" id="keepsakePhotoImg" alt="回憶合照" />
+          <div class="keepsake-photo-placeholder" id="keepsakePhotoPlaceholder">
+            <i data-lucide="camera"></i>
+            <span>（把照片放進 public/photos/ 就會自動顯示）</span>
+          </div>
         </div>
 
         <div class="keepsake-content-col">
@@ -384,9 +387,12 @@
         <div class="celebration-stage-row">
           <!-- Large Radiant Couple Photo Medallion -->
           <div class="portal-photo-medallion" id="portalPhotoSlot">
-            <i data-lucide="heart"></i>
-            <span>2026 最喜歡的一張合照</span>
-            <small>（正式版放上你們的專屬合照）</small>
+            <img class="portal-photo-img hidden" id="portalPhotoImg" alt="2026 年度合照" />
+            <div class="portal-photo-placeholder" id="portalPhotoPlaceholder">
+              <i data-lucide="heart"></i>
+              <span>2026 最喜歡的一張合照</span>
+              <small>（放 public/photos/finale.jpg 自動顯示）</small>
+            </div>
           </div>
 
           <!-- Right: Stamp + Warm Cream-Gold Celebration Card -->

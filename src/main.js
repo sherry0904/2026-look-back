@@ -311,13 +311,52 @@ const keepsakeDate = document.getElementById("keepsakeDate");
 const keepsakeTitle = document.getElementById("keepsakeTitle");
 const keepsakeBadge = document.getElementById("keepsakeBadge");
 const keepsakeQuote = document.getElementById("keepsakeQuote");
+const keepsakePhotoImg = document.getElementById("keepsakePhotoImg");
+const keepsakePhotoPlaceholder = document.getElementById("keepsakePhotoPlaceholder");
+const portalPhotoImg = document.getElementById("portalPhotoImg");
+const portalPhotoPlaceholder = document.getElementById("portalPhotoPlaceholder");
 const btnCollectMemory = document.getElementById("btnCollectMemory");
+
+// =========================================
+// PHOTO CONFIG（把照片放進 public/photos/ 即可自動顯示！）
+// 若某張照片人臉偏上或偏下，可微調 position（例如 "center 20%" 往上對齊）
+// =========================================
+const PHOTO_CONFIG = {
+  room: { src: "/photos/room.jpg", position: "center 35%" },
+  lego: { src: "/photos/lego.jpg", position: "center 35%" },
+  pmp: { src: "/photos/pmp.jpg", position: "center 35%" },
+  august: { src: "/photos/august.jpg", position: "center 35%" },
+  jeju: { src: "/photos/jeju.jpg", position: "center 35%" },
+  cozy: { src: "/photos/cozy.jpg", position: "center 35%" },
+  finale: { src: "/photos/finale.jpg", position: "center 35%" },
+};
+
+function applyPhotoSlot(imgEl, placeholderEl, key) {
+  const cfg = PHOTO_CONFIG[key];
+  if (!cfg || !imgEl || !placeholderEl) return;
+  imgEl.classList.add("hidden");
+  placeholderEl.classList.remove("hidden");
+  imgEl.style.objectPosition = cfg.position || "center 35%";
+  imgEl.onload = () => {
+    imgEl.classList.remove("hidden");
+    placeholderEl.classList.add("hidden");
+  };
+  imgEl.onerror = () => {
+    imgEl.classList.add("hidden");
+    placeholderEl.classList.remove("hidden");
+  };
+  imgEl.src = cfg.src;
+}
+
+// Preload 2027 finale circular couple portrait if present
+applyPhotoSlot(portalPhotoImg, portalPhotoPlaceholder, "finale");
 
 function openMemoryShowcase(targetId, dateStr, titleStr, quoteStr, badgeText = null) {
   hudDynamicStats.innerHTML = "";
   keepsakeDate.textContent = dateStr;
   keepsakeTitle.textContent = titleStr;
   keepsakeQuote.textContent = quoteStr;
+  applyPhotoSlot(keepsakePhotoImg, keepsakePhotoPlaceholder, targetId);
   if (badgeText) {
     keepsakeBadge.textContent = badgeText;
     keepsakeBadge.classList.remove("hidden");
