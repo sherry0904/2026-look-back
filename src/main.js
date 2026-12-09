@@ -236,10 +236,18 @@ document.getElementById("btnStart").addEventListener("click", () => {
 
 function pollHighway() {
   if (world.mode === "highway") {
-    // 1. Track convertible car in 2D screen space
+    // 1. Track convertible car in 2D screen space (never overlap top HUD even with iOS browser bar!)
     const pos = world.getCarScreenPos();
-    const clampedX = Math.max(155, Math.min(window.innerWidth - 155, pos.x));
-    const clampedY = Math.max(145, Math.min(window.innerHeight - 95, pos.y - 16));
+    const viewW = world.canvas.clientWidth || window.innerWidth;
+    const viewH = world.canvas.clientHeight || window.innerHeight;
+    const bubbleW = carBubble.offsetWidth || 240;
+    const bubbleH = carBubble.offsetHeight || 100;
+    const hudH = document.querySelector(".top-hud")?.offsetHeight || 40;
+    const halfW = Math.max(120, bubbleW / 2 + 10);
+    const clampedX = Math.max(halfW, Math.min(viewW - halfW, pos.x));
+    const minY = hudH + 6 + bubbleH;
+    const maxY = Math.max(minY, viewH - 18);
+    const clampedY = Math.max(minY, Math.min(maxY, pos.y - 12));
     carBubble.style.left = `${clampedX}px`;
     carBubble.style.top = `${clampedY}px`;
 

@@ -1899,3 +1899,31 @@ html, body {
     gap: 6px;
   }
 }
+
+/* =========================================
+   SHORT MOBILE BROWSER BAR FIT (e.g. iPhone Chrome/Safari landscape ~300-340px tall)
+========================================= */
+@media screen and (max-height: 360px) {
+  .top-hud {
+    padding: 5px max(12px, env(safe-area-inset-right)) 5px max(12px, env(safe-area-inset-left));
+  }
+  .car-speech-bubble {
+    max-width: clamp(210px, 38vw, 276px);
+    padding: 7px 11px 8px;
+    gap: 4px;
+    border-radius: 13px;
+  }
+  .bubble-msg {
+    font-size: 12.5px;
+    line-height: 1.38;
+  }
+  .bubble-cta {
+    margin-top: 2px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .dpad-btn {
+    width: 42px;
+    height: 42px;
+  }
+}

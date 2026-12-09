@@ -3161,18 +3161,40 @@ export class World3D {
     this.flyToTitle();
   }
 
+  syncViewportSize() {
+    const rect = this.canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width || this.canvas.clientWidth || window.innerWidth));
+    const h = Math.max(1, Math.round(rect.height || this.canvas.clientHeight || window.innerHeight));
+    if (w === this._lastW && h === this._lastH) return;
+    this._lastW = w;
+    this._lastH = h;
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h, false);
+  }
+
   bindResize() {
-    window.addEventListener("resize", () => {
-      const w = this.canvas.clientWidth;
-      const h = Math.max(1, this.canvas.clientHeight);
-      this.camera.aspect = w / h;
-      this.camera.updateProjectionMatrix();
-      this.renderer.setSize(w, h, false);
+    this._lastW = 0;
+    this._lastH = 0;
+    this.syncViewportSize();
+    const onResize = () => this.syncViewportSize();
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", () => {
+      setTimeout(onResize, 120);
+      setTimeout(onResize, 360);
     });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", onResize);
+    }
+    if (typeof ResizeObserver !== "undefined") {
+      this._resizeObserver = new ResizeObserver(onResize);
+      this._resizeObserver.observe(this.canvas);
+    }
   }
 
   animate() {
     requestAnimationFrame(() => this.animate());
+    this.syncViewportSize();
     const dt = Math.min(0.05, this.clock.getDelta());
     const elapsed = this.clock.getElapsedTime();
 
