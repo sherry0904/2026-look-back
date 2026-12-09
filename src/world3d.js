@@ -13,12 +13,24 @@ export const LANDMARKS = [
     prompt: "哇！空蕩蕩的新家到了！捲尺準備好了沒，快進去把家填滿吧！",
     btnText: "拎著捲尺進新家 ➔",
     clearedSpeaker: "A",
-    clearedPrompt: "佈置完真的超溫馨！按住 ▶ 繼續往下一站出發吧～",
+    clearedPrompt: "佈置完真的超溫馨！按住 ▶ 繼續開往二月吧～",
+    clearedBtnText: null,
+  },
+  {
+    id: "lego",
+    x: 30,
+    date: "2026.02.13",
+    title: "四週年雙人樂高",
+    speaker: "B",
+    prompt: "四週年快樂！我們那組雙人樂高零件在前面了，下車一起把它拼起來吧！",
+    btnText: "動手拼四週年樂高 ➔",
+    clearedSpeaker: "A",
+    clearedPrompt: "這組我們兩個的樂高也太可愛了吧！按住 ▶ 繼續出發～",
     clearedBtnText: null,
   },
   {
     id: "pmp",
-    x: 30,
+    x: 48,
     date: "2026.02 – 2026.04",
     title: "PMP 黃昏書桌",
     speaker: "A",
@@ -30,7 +42,7 @@ export const LANDMARKS = [
   },
   {
     id: "august",
-    x: 48,
+    x: 66,
     date: "2026.08",
     title: "八月守護夜",
     speaker: "B",
@@ -42,7 +54,7 @@ export const LANDMARKS = [
   },
   {
     id: "jeju",
-    x: 66,
+    x: 84,
     date: "2026.09.12 – 09.17",
     title: "濟州島海風自駕",
     speaker: "B",
@@ -54,7 +66,7 @@ export const LANDMARKS = [
   },
   {
     id: "cozy",
-    x: 84,
+    x: 102,
     date: "2026.10 – 2026.12",
     title: "一個人的客廳，兩個人的燈",
     speaker: "B",
@@ -66,7 +78,7 @@ export const LANDMARKS = [
   },
   {
     id: "finale",
-    x: 102,
+    x: 120,
     date: "2027.01",
     title: "2027 新年啟程",
     speaker: "B",
@@ -100,7 +112,7 @@ export class World3D {
     this.showcaseTargetId = null;
     this.truckX = 0;
     this.driveInput = { left: false, right: false };
-    this.cleared = { room: false, pmp: false, august: false, jeju: false, cozy: false };
+    this.cleared = { room: false, lego: false, pmp: false, august: false, jeju: false, cozy: false };
     this.roomOrbitOffset = 0;
     this.augustDawnProgress = 0;
 
@@ -192,9 +204,9 @@ export class World3D {
       roughness: 0.22,
       metalness: 0.15,
     });
-    const ocean = new THREE.Mesh(new THREE.PlaneGeometry(390, 210), this.oceanMat);
+    const ocean = new THREE.Mesh(new THREE.PlaneGeometry(430, 220), this.oceanMat);
     ocean.rotation.x = -Math.PI / 2;
-    ocean.position.set(56, -3.4, -22);
+    ocean.position.set(66, -3.4, -22);
     ocean.receiveShadow = true;
     this.scene.add(ocean);
 
@@ -264,8 +276,8 @@ export class World3D {
 
     for (let i = -2; i < 16; i++) {
       const bx = i * 4.6;
-      // Keep Jeju Island (x = 66) and beyond 100% open turquoise ocean with zero city buildings!
-      if (bx > 48) continue;
+      // Keep Jeju Island (x = 84) and beyond 100% open turquoise ocean with zero city buildings!
+      if (bx > 66) continue;
       const bh = 4.5 + ((i * 7) % 8);
       const bw = 2.4 + (i % 2) * 0.7;
       const bz = -19 - (i % 3) * 3.8;
@@ -287,21 +299,21 @@ export class World3D {
 
   buildHighway() {
     const roadGroup = new THREE.Group();
-    const roadLen = 192;
+    const roadLen = 216;
 
     // Elevated Coastal Bridge Asphalt Deck (extends well beyond left/right viewport edges)
     const asphalt = new THREE.Mesh(
       new RoundedBoxGeometry(roadLen, 0.5, 4.4, 2, 0.08),
       new THREE.MeshStandardMaterial({ color: 0x3b475c, roughness: 0.82 })
     );
-    asphalt.position.set(52, -0.25, 0);
+    asphalt.position.set(64, -0.25, 0);
     asphalt.receiveShadow = true;
     roadGroup.add(asphalt);
 
     // Crisp White Side Guardrails
     const railMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
     const railBack = new THREE.Mesh(new RoundedBoxGeometry(roadLen, 0.22, 0.16, 2, 0.04), railMat);
-    railBack.position.set(52, 0.12, -2.12);
+    railBack.position.set(64, 0.12, -2.12);
     railBack.castShadow = true;
     roadGroup.add(railBack);
 
@@ -311,7 +323,7 @@ export class World3D {
 
     // Warm Golden Lane Dashes
     const dashMat = new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.55 });
-    for (let dx = -38; dx <= 140; dx += 3.2) {
+    for (let dx = -38; dx <= 160; dx += 3.2) {
       const dash = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.025, 0.14), dashMat);
       dash.position.set(dx, 0.015, 0);
       roadGroup.add(dash);
@@ -320,7 +332,7 @@ export class World3D {
     // Bridge Support Pillars + Water Foam Rings
     const pillarMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 });
     const foamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
-    for (let px = -36; px <= 136; px += 8) {
+    for (let px = -36; px <= 156; px += 8) {
       const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.58, 4.0, 12), pillarMat);
       pillar.position.set(px, -2.2, 0);
       roadGroup.add(pillar);
@@ -336,14 +348,15 @@ export class World3D {
     const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x52b788, roughness: 0.78 });
     const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x74c69d, roughness: 0.78 });
 
-    for (let tx = -2; tx <= 114; tx += 7.5) {
+    for (let tx = -2; tx <= 132; tx += 7.5) {
       if (
         Math.abs(tx - 12) < 4.2 ||
         Math.abs(tx - 30) < 4.2 ||
         Math.abs(tx - 48) < 4.2 ||
         Math.abs(tx - 66) < 4.2 ||
         Math.abs(tx - 84) < 4.2 ||
-        Math.abs(tx - 102) < 4.2
+        Math.abs(tx - 102) < 4.2 ||
+        Math.abs(tx - 120) < 4.2
       ) continue;
       const tree = new THREE.Group();
       tree.position.set(tx, 0, -2.6);
@@ -524,9 +537,12 @@ export class World3D {
     this.nangangRoom = createNangangRoomDiorama(12, -6.8);
     this.scene.add(this.nangangRoom.group);
 
-    // 2. PMP 3D Study Desk Island at (30, 0, -6.8)
+    // 2. 4th Anniversary Custom Couple LEGO Island at (30, 0, -6.8)
+    this.buildLegoIsland(30, -6.8);
+
+    // 3. PMP 3D Study Desk Island at (48, 0, -6.8)
     this.pmpGroup = new THREE.Group();
-    this.pmpGroup.position.set(30, 0, -6.8);
+    this.pmpGroup.position.set(48, 0, -6.8);
 
     const pmpPlinth = new THREE.Mesh(
       new RoundedBoxGeometry(6.6, 0.9, 5.6, 4, 0.16),
@@ -628,18 +644,18 @@ export class World3D {
     this.pmpGroup.add(this.pmpOrbsLayer);
     this.scene.add(this.pmpGroup);
 
-    // 3. August Guardian Night Island at (48, 0, -6.8)
-    this.buildAugustIsland(48, -6.8);
+    // 4. August Guardian Night Island at (66, 0, -6.8)
+    this.buildAugustIsland(66, -6.8);
 
-    // 4. Jeju Island 9.81 Coastal Racing Island at (66, 0, -6.8)
-    this.buildJejuIsland(66, -6.8);
+    // 5. Jeju Island 9.81 Coastal Racing Island at (84, 0, -6.8)
+    this.buildJejuIsland(84, -6.8);
 
-    // 5. Cozy Living Room Island (一個人的客廳，兩個人的燈) at (84, 0, -6.8)
-    this.buildCozyIsland(84, -6.8);
+    // 6. Cozy Living Room Island (一個人的客廳，兩個人的燈) at (102, 0, -6.8)
+    this.buildCozyIsland(102, -6.8);
 
-    // 6. 2027 Golden New Year Portal Island at (102, 0, -5.8)
+    // 7. 2027 Golden New Year Portal Island at (120, 0, -5.8)
     this.portalGroup = new THREE.Group();
-    this.portalGroup.position.set(102, 0, -5.8);
+    this.portalGroup.position.set(120, 0, -5.8);
 
     const portalBase = new THREE.Mesh(
       new THREE.CylinderGeometry(2.8, 3.2, 0.6, 28),
@@ -689,6 +705,524 @@ export class World3D {
     this.fireworkParticles = [];
 
     this.scene.add(this.portalGroup);
+  }
+
+  /* =========================================
+     STAGE 2: 2026.02.13 4TH ANNIVERSARY COUPLE LEGO ISLAND
+  ========================================= */
+  buildLegoIsland(cx, cz) {
+    this.legoGroup = new THREE.Group();
+    this.legoGroup.position.set(cx, 0, cz);
+    this.legoComplete = false;
+    this.legoParticles = [];
+
+    // Soft bright LEGO display plinth
+    const plinth = new THREE.Mesh(
+      new RoundedBoxGeometry(7.2, 0.9, 5.4, 4, 0.16),
+      new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.55 })
+    );
+    plinth.position.y = -0.48;
+    plinth.receiveShadow = true;
+    this.legoGroup.add(plinth);
+
+    const turf = new THREE.Mesh(
+      new RoundedBoxGeometry(6.8, 0.18, 5.0, 3, 0.06),
+      new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.78 })
+    );
+    turf.position.y = 0.06;
+    turf.receiveShadow = true;
+    this.legoGroup.add(turf);
+
+    // Turntable group holding the white studded LEGO baseplate + all 4 snap-in parts!
+    this.legoTurntable = new THREE.Group();
+    this.legoTurntable.position.set(0, 0.16, 0.15);
+    this.legoGroup.add(this.legoTurntable);
+
+    // Crisp White Studded LEGO Baseplate (matches her real custom LEGO!)
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
+    const basePlate = new THREE.Mesh(new RoundedBoxGeometry(5.6, 0.22, 2.6, 2, 0.04), whiteMat);
+    basePlate.position.y = 0.11;
+    basePlate.castShadow = true;
+    basePlate.receiveShadow = true;
+    this.legoTurntable.add(basePlate);
+
+    const studGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.07, 10);
+    for (let sx = -2.4; sx <= 2.45; sx += 0.48) {
+      for (let sz = -0.96; sz <= 0.98; sz += 0.48) {
+        const stud = new THREE.Mesh(studGeo, whiteMat);
+        stud.position.set(sx, 0.25, sz);
+        this.legoTurntable.add(stud);
+      }
+    }
+
+    // ---- PART 1: Couple BrickHeadz Bodies & Jackets ----
+    const part1 = new THREE.Group();
+    const navyDark = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.52 });
+    const navyJacket = new THREE.MeshStandardMaterial({ color: 0x254e7a, roughness: 0.48 });
+    const charcoal = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.6 });
+
+    // Boy (Center-Right, x = 0.35): Charcoal shoes + Deep Navy pants & quilted navy jacket!
+    [-0.24, 0.24].forEach((lx) => {
+      const shoe = new THREE.Mesh(new RoundedBoxGeometry(0.36, 0.2, 0.56, 2, 0.03), charcoal);
+      shoe.position.set(0.35 + lx, 0.32, 0.08);
+      const leg = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.62, 0.42, 2, 0.03), navyDark);
+      leg.position.set(0.35 + lx, 0.72, 0);
+      part1.add(shoe, leg);
+    });
+    const boyTorso = new THREE.Mesh(new RoundedBoxGeometry(0.92, 0.96, 0.68, 2, 0.05), navyJacket);
+    boyTorso.position.set(0.35, 1.5, 0);
+    boyTorso.castShadow = true;
+    part1.add(boyTorso);
+    const boyZip = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.86, 0.72, 2, 0.02), navyDark);
+    boyZip.position.set(0.35, 1.5, 0);
+    part1.add(boyZip);
+    [-0.56, 0.56].forEach((ax) => {
+      const arm = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.84, 0.36, 2, 0.04), navyJacket);
+      arm.position.set(0.35 + ax, 1.44, 0);
+      part1.add(arm);
+    });
+
+    // Girl (Right, x = 1.78): White sneakers + Black pants + B&W striped tee + Pastel-Pink Open Jacket!
+    const pinkJacket = new THREE.MeshStandardMaterial({ color: 0xf48fb1, roughness: 0.45 });
+    [-0.22, 0.22].forEach((lx) => {
+      const sneaker = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.18, 0.54, 2, 0.03), whiteMat);
+      sneaker.position.set(1.78 + lx, 0.31, 0.08);
+      const leg = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.58, 0.4, 2, 0.03), charcoal);
+      leg.position.set(1.78 + lx, 0.68, 0);
+      part1.add(sneaker, leg);
+    });
+    const girlInner = new THREE.Mesh(new RoundedBoxGeometry(0.84, 0.9, 0.62, 2, 0.04), whiteMat);
+    girlInner.position.set(1.78, 1.42, 0);
+    girlInner.castShadow = true;
+    part1.add(girlInner);
+    for (let st = 0; st < 4; st++) {
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.09, 0.65), charcoal);
+      stripe.position.set(1.78, 1.12 + st * 0.2, 0);
+      part1.add(stripe);
+    }
+    [-0.36, 0.36].forEach((jx) => {
+      const lapel = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.92, 0.68, 2, 0.04), pinkJacket);
+      lapel.position.set(1.78 + jx, 1.42, 0);
+      part1.add(lapel);
+    });
+    const jacketBack = new THREE.Mesh(new RoundedBoxGeometry(0.88, 0.92, 0.22, 2, 0.04), pinkJacket);
+    jacketBack.position.set(1.78, 1.42, -0.24);
+    part1.add(jacketBack);
+    [-0.56, 0.56].forEach((ax) => {
+      const arm = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.8, 0.34, 2, 0.04), pinkJacket);
+      arm.position.set(1.78 + ax, 1.38, 0);
+      part1.add(arm);
+    });
+
+    // ---- PART 2: Blocky BrickHeadz Heads + Signature Round Glasses + Black Brick Hair ----
+    const part2 = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde0c8, roughness: 0.62 });
+    const hairBlack = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55 });
+    const glassesMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.35 });
+
+    const addBrickHead = (hx, hy, isGirl) => {
+      const hGroup = new THREE.Group();
+      hGroup.position.set(hx, hy, 0);
+      const head = new THREE.Mesh(new RoundedBoxGeometry(1.06, 0.96, 0.96, 2, 0.07), skinMat);
+      head.castShadow = true;
+      hGroup.add(head);
+
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+      [-0.24, 0.24].forEach((ex) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), eyeMat);
+        eye.position.set(ex, -0.02, 0.48);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 8, 20), glassesMat);
+        rim.position.set(ex, -0.02, 0.51);
+        hGroup.add(eye, rim);
+      });
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.03), glassesMat);
+      bridge.position.set(0, -0.02, 0.51);
+      hGroup.add(bridge);
+
+      const hairTop = new THREE.Mesh(new RoundedBoxGeometry(1.16, 0.34, 1.08, 2, 0.05), hairBlack);
+      hairTop.position.set(0, 0.52, -0.02);
+      hGroup.add(hairTop);
+      const hairBack = new THREE.Mesh(
+        new RoundedBoxGeometry(1.14, isGirl ? 1.24 : 0.84, 0.32, 2, 0.05),
+        hairBlack
+      );
+      hairBack.position.set(0, isGirl ? -0.1 : 0.1, -0.44);
+      hGroup.add(hairBack);
+
+      if (isGirl) {
+        [-0.56, 0.56].forEach((sx) => {
+          const side = new THREE.Mesh(new RoundedBoxGeometry(0.2, 1.15, 0.86, 2, 0.04), hairBlack);
+          side.position.set(sx, -0.06, -0.04);
+          hGroup.add(side);
+        });
+        const bang = new THREE.Mesh(new RoundedBoxGeometry(0.86, 0.2, 0.16, 2, 0.03), hairBlack);
+        bang.position.set(-0.08, 0.36, 0.46);
+        hGroup.add(bang);
+      } else {
+        [-0.32, 0, 0.32].forEach((bx) => {
+          const spike = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.22, 0.16, 2, 0.03), hairBlack);
+          spike.position.set(bx, 0.34, 0.46);
+          hGroup.add(spike);
+        });
+      }
+      part2.add(hGroup);
+    };
+
+    addBrickHead(0.35, 2.48, false);
+    addBrickHead(1.78, 2.36, true);
+
+    // ---- PART 3: Brown Mini Fence + Stacked Red-and-White Gold-Ribbon Gift Boxes ----
+    const part3 = new THREE.Group();
+    const woodBrown = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.7 });
+    for (let f = 0; f < 5; f++) {
+      const post = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.56, 0.08, 2, 0.02), woodBrown);
+      post.position.set(-2.15 + f * 0.34, 0.5, -0.68);
+      part3.add(post);
+    }
+    const fenceRail = new THREE.Mesh(new RoundedBoxGeometry(1.5, 0.1, 0.06, 2, 0.02), woodBrown);
+    fenceRail.position.set(-1.47, 0.52, -0.68);
+    part3.add(fenceRail);
+
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 });
+
+    const gBox1 = new THREE.Mesh(new RoundedBoxGeometry(0.95, 0.52, 0.85, 2, 0.04), whiteMat);
+    gBox1.position.set(-1.3, 0.48, 0.12);
+    gBox1.castShadow = true;
+    const gStripe1 = new THREE.Mesh(new THREE.BoxGeometry(0.97, 0.26, 0.87), redMat);
+    gStripe1.position.set(-1.3, 0.42, 0.12);
+    const gRib1a = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.55, 0.89), goldMat);
+    gRib1a.position.set(-1.3, 0.48, 0.12);
+    const gRib1b = new THREE.Mesh(new THREE.BoxGeometry(0.99, 0.55, 0.18), goldMat);
+    gRib1b.position.set(-1.3, 0.48, 0.12);
+    part3.add(gBox1, gStripe1, gRib1a, gRib1b);
+
+    const gBox2 = new THREE.Mesh(new RoundedBoxGeometry(0.56, 0.38, 0.52, 2, 0.04), redMat);
+    gBox2.position.set(-1.3, 0.93, 0.08);
+    const gRib2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.4, 0.55), goldMat);
+    gRib2.position.set(-1.3, 0.93, 0.08);
+    const gBow = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.12, 0.18, 2, 0.03), goldMat);
+    gBow.position.set(-1.3, 1.15, 0.08);
+    part3.add(gBox2, gRib2, gBow);
+
+    // ---- PART 4: Red LEGO Heart Stem + Mini Polaroid Photo Frame ----
+    const part4 = new THREE.Group();
+    const stem = new THREE.Mesh(new RoundedBoxGeometry(0.12, 1.15, 0.12, 2, 0.02), redMat);
+    stem.position.set(-2.12, 0.82, 0.05);
+    part4.add(stem);
+
+    const heartG = new THREE.Group();
+    heartG.position.set(-2.12, 1.48, 0.24);
+    const hL = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.28, 0.22, 2, 0.06), redMat);
+    hL.position.set(-0.14, 0.08, 0);
+    const hR = hL.clone();
+    hR.position.x = 0.14;
+    const hB = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.34, 0.22, 2, 0.05), redMat);
+    hB.rotation.z = Math.PI / 4;
+    hB.position.set(0, -0.08, 0);
+    heartG.add(hL, hR, hB);
+    part4.add(heartG);
+
+    const pFrame = new THREE.Mesh(new RoundedBoxGeometry(1.02, 1.22, 0.08, 2, 0.02), whiteMat);
+    pFrame.position.set(-2.12, 2.15, -0.05);
+    pFrame.rotation.y = 0.28;
+    pFrame.castShadow = true;
+    const pPhoto = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.84, 0.82),
+      new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 0.25 })
+    );
+    pPhoto.position.set(-2.11, 2.26, 0.0);
+    pPhoto.rotation.y = 0.28;
+    part4.add(pFrame, pPhoto);
+
+    // Combine Real Props (Fence + Stacked Gift Boxes + Red Heart + Mini Polaroid) into one rich "real" prop group!
+    const realProps = new THREE.Group();
+    realProps.add(part3, part4);
+
+    // ---- FUNNY SWAP VARIANTS FOR MEMORY QUIZ (PLAYABLE LAUGHS!) ----
+    const greenMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.5 });
+    const blackSuitMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
+    const blondeMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 });
+
+    // Body Wrong A: Red & Green Christmas Sweaters!
+    const bodyXmas = new THREE.Group();
+    [
+      { x: 0.35, col: redMat, h: 0.96 },
+      { x: 1.78, col: greenMat, h: 0.9 },
+    ].forEach((b) => {
+      [-0.22, 0.22].forEach((lx) => {
+        const leg = new THREE.Mesh(new RoundedBoxGeometry(0.33, 0.72, 0.42, 2, 0.03), charcoal);
+        leg.position.set(b.x + lx, 0.62, 0);
+        bodyXmas.add(leg);
+      });
+      const torso = new THREE.Mesh(new RoundedBoxGeometry(0.9, b.h, 0.66, 2, 0.05), b.col);
+      torso.position.set(b.x, 1.46, 0);
+      torso.castShadow = true;
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.93, 0.16, 0.68), goldMat);
+      stripe.position.set(b.x, 1.46, 0);
+      bodyXmas.add(torso, stripe);
+      [-0.55, 0.55].forEach((ax) => {
+        const arm = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.8, 0.34, 2, 0.04), b.col);
+        arm.position.set(b.x + ax, 1.4, 0);
+        bodyXmas.add(arm);
+      });
+    });
+
+    // Body Wrong B: All-Black Secret Agent Suits!
+    const bodySuit = new THREE.Group();
+    [0.35, 1.78].forEach((bx) => {
+      [-0.22, 0.22].forEach((lx) => {
+        const leg = new THREE.Mesh(new RoundedBoxGeometry(0.33, 0.72, 0.42, 2, 0.03), blackSuitMat);
+        leg.position.set(bx + lx, 0.62, 0);
+        bodySuit.add(leg);
+      });
+      const torso = new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.94, 0.66, 2, 0.05), blackSuitMat);
+      torso.position.set(bx, 1.48, 0);
+      const shirtV = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.5, 0.69), whiteMat);
+      shirtV.position.set(bx, 1.66, 0);
+      const tie = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.45, 0.71), redMat);
+      tie.position.set(bx, 1.56, 0);
+      bodySuit.add(torso, shirtV, tie);
+      [-0.55, 0.55].forEach((ax) => {
+        const arm = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.82, 0.34, 2, 0.04), blackSuitMat);
+        arm.position.set(bx + ax, 1.42, 0);
+        bodySuit.add(arm);
+      });
+    });
+
+    // Head Wrong A: Real Two-Lens Wayfarer Sunglasses with White Glint (Zero censor bar!)
+    const headShades = new THREE.Group();
+    const lensMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.12, metalness: 0.65 });
+    const glintMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+    [
+      { hx: 0.35, hy: 2.48, isGirl: false },
+      { hx: 1.78, hy: 2.36, isGirl: true },
+    ].forEach(({ hx, hy, isGirl }) => {
+      const hg = new THREE.Group();
+      hg.position.set(hx, hy, 0);
+      hg.add(new THREE.Mesh(new RoundedBoxGeometry(1.06, 0.96, 0.96, 2, 0.07), skinMat));
+      // Two distinct rounded lenses + crisp diagonal white reflection glint + thin bridge!
+      [-0.25, 0.25].forEach((lx) => {
+        const frame = new THREE.Mesh(new RoundedBoxGeometry(0.38, 0.28, 0.09, 2, 0.06), lensMat);
+        frame.position.set(lx, 0.0, 0.5);
+        const glint = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.02), glintMat);
+        glint.position.set(lx - 0.06, 0.06, 0.55);
+        glint.rotation.z = 0.65;
+        hg.add(frame, glint);
+      });
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.07), lensMat);
+      bridge.position.set(0, 0.04, 0.5);
+      hg.add(bridge);
+
+      const topH = new THREE.Mesh(new RoundedBoxGeometry(1.16, 0.34, 1.08, 2, 0.05), hairBlack);
+      topH.position.set(0, 0.52, -0.02);
+      const backH = new THREE.Mesh(new RoundedBoxGeometry(1.14, isGirl ? 1.24 : 0.84, 0.32, 2, 0.05), hairBlack);
+      backH.position.set(0, isGirl ? -0.1 : 0.1, -0.44);
+      hg.add(topH, backH);
+      headShades.add(hg);
+    });
+
+    // Head Wrong B: Bright Blonde Hair + No Glasses!
+    const headBlonde = new THREE.Group();
+    [
+      { hx: 0.35, hy: 2.48, isGirl: false },
+      { hx: 1.78, hy: 2.36, isGirl: true },
+    ].forEach(({ hx, hy, isGirl }) => {
+      const hg = new THREE.Group();
+      hg.position.set(hx, hy, 0);
+      hg.add(new THREE.Mesh(new RoundedBoxGeometry(1.06, 0.96, 0.96, 2, 0.07), skinMat));
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+      [-0.24, 0.24].forEach((ex) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), eyeMat);
+        eye.position.set(ex, -0.02, 0.48);
+        hg.add(eye);
+      });
+      const topH = new THREE.Mesh(new RoundedBoxGeometry(1.18, 0.36, 1.08, 2, 0.05), blondeMat);
+      topH.position.set(0, 0.52, -0.02);
+      const backH = new THREE.Mesh(new RoundedBoxGeometry(1.16, isGirl ? 1.24 : 0.84, 0.32, 2, 0.05), blondeMat);
+      backH.position.set(0, isGirl ? -0.1 : 0.1, -0.44);
+      hg.add(topH, backH);
+      headBlonde.add(hg);
+    });
+
+    // Prop Wrong A: Giant Two-Tier Strawberry LEGO Birthday Cake!
+    const propCake = new THREE.Group();
+    const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.55, 16), whiteMat);
+    c1.position.set(-1.55, 0.52, 0.05);
+    const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.45, 16), pinkJacket);
+    c2.position.set(-1.55, 1.02, 0.05);
+    const cCand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.35, 8), goldMat);
+    cCand.position.set(-1.55, 1.4, 0.05);
+    propCake.add(c1, c2, cCand);
+
+    // Prop Wrong B: Super Cute Side-Angled LEGO T-Rex Dinosaur (snout, yellow belly, spikes, tiny arms, tail!)
+    const propDino = new THREE.Group();
+    const dinoPivot = new THREE.Group();
+    dinoPivot.position.set(-1.55, 0.22, 0.05);
+    dinoPivot.rotation.y = 0.72; // Angled in 3/4 profile so snout, spikes & tail are instantly recognizable!
+    const dinoBellyMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.6 });
+    const dinoSpikeMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 });
+
+    // Legs
+    [-0.18, 0.18].forEach((lx) => {
+      const dLeg = new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.34, 0.28, 2, 0.03), greenMat);
+      dLeg.position.set(lx, 0.17, 0);
+      dinoPivot.add(dLeg);
+    });
+    // Body + Yellow Belly
+    const dBody = new THREE.Mesh(new RoundedBoxGeometry(0.56, 0.62, 0.78, 2, 0.06), greenMat);
+    dBody.position.set(0, 0.58, 0);
+    const dBelly = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.46, 0.12, 2, 0.03), dinoBellyMat);
+    dBelly.position.set(0, 0.54, 0.38);
+    // Tiny T-Rex Arms
+    [-0.3, 0.3].forEach((ax) => {
+      const arm = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.14, 0.28, 2, 0.02), greenMat);
+      arm.position.set(ax, 0.66, 0.36);
+      dinoPivot.add(arm);
+    });
+    // Big Cute Snout & Head
+    const dHead = new THREE.Mesh(new RoundedBoxGeometry(0.52, 0.44, 0.78, 2, 0.06), greenMat);
+    dHead.position.set(0, 1.08, 0.28);
+    const dEyeWhite = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const dPupilMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+    [-0.27, 0.27].forEach((ex) => {
+      const ew = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), dEyeWhite);
+      ew.position.set(ex, 1.16, 0.36);
+      const ep = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), dPupilMat);
+      ep.position.set(ex * 1.12, 1.16, 0.4);
+      dinoPivot.add(ew, ep);
+    });
+    // Yellow Back Spikes + Wagging Tail
+    [
+      [0, 1.32, 0.02],
+      [0, 1.02, -0.34],
+      [0, 0.72, -0.56],
+    ].forEach(([sx, sy, sz]) => {
+      const sp = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.16, 0.16, 2, 0.03), dinoSpikeMat);
+      sp.position.set(sx, sy, sz);
+      dinoPivot.add(sp);
+    });
+    const dTail = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.28, 0.68, 2, 0.05), greenMat);
+    dTail.position.set(0, 0.48, -0.62);
+    dTail.rotation.x = 0.22;
+    dinoPivot.add(dBody, dBelly, dHead, dTail);
+    propDino.add(dinoPivot);
+
+    this.legoSlots = {
+      body: { real: part1, xmas: bodyXmas, suit: bodySuit },
+      head: { real: part2, shades: headShades, blonde: headBlonde },
+      prop: { real: realProps, cake: propCake, dino: propDino },
+    };
+
+    Object.values(this.legoSlots).forEach((variants) => {
+      Object.values(variants).forEach((g) => {
+        g.visible = false;
+        this.legoTurntable.add(g);
+      });
+    });
+
+    this.legoFxLayer = new THREE.Group();
+    this.legoGroup.add(this.legoFxLayer);
+    this.scene.add(this.legoGroup);
+  }
+
+  resetLegoBuild() {
+    this.legoComplete = false;
+    if (this.legoTurntable) this.legoTurntable.rotation.y = 0.12;
+    if (this.legoSlots) {
+      Object.values(this.legoSlots).forEach((variants) => {
+        Object.values(variants).forEach((g) => {
+          gsap.killTweensOf(g.position);
+          g.visible = false;
+          g.position.set(0, 0, 0);
+        });
+      });
+    }
+  }
+
+  setLegoSlotVariant(slotName, variantKey, isCorrect = false) {
+    const slot = this.legoSlots && this.legoSlots[slotName];
+    if (!slot) return;
+    Object.entries(slot).forEach(([k, g]) => {
+      gsap.killTweensOf(g.position);
+      g.visible = k === variantKey;
+      g.position.set(0, 0, 0);
+    });
+    const active = slot[variantKey];
+    if (!active) return;
+
+    gsap.fromTo(active.position, { y: 2.2 }, { y: 0, duration: 0.45, ease: "bounce.out" });
+
+    if (isCorrect) {
+      const colors = [0xffd166, 0xf48fb1, 0x38bdf8, 0xef4444, 0xffffff];
+      for (let i = 0; i < 20; i++) {
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.09, 0.09, 0.09),
+          new THREE.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true, opacity: 1 })
+        );
+        mesh.position.set(slotName === "prop" ? -1.5 : 1.0, 1.7, 0.2);
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.0 + Math.random() * 1.8;
+        this.legoFxLayer.add(mesh);
+        this.legoParticles.push({
+          mesh,
+          vx: Math.cos(ang) * spd,
+          vy: 1.8 + Math.random() * 2.0,
+          vz: Math.sin(ang) * spd,
+          life: 0.85 + Math.random() * 0.4,
+          maxLife: 1.25,
+        });
+      }
+    }
+  }
+
+  finishLegoShowcase() {
+    this.legoComplete = true;
+  }
+
+  shakeLegoCouple() {
+    if (!this.legoTurntable) return;
+    const baseY = this.legoTurntable.rotation.y;
+    gsap.killTweensOf(this.legoTurntable.rotation);
+    gsap.killTweensOf(this.legoTurntable.position);
+    const tl = gsap.timeline();
+    tl.to(this.legoTurntable.position, { y: 0.28, duration: 0.09, ease: "power2.out" }, 0)
+      .to(this.legoTurntable.position, { y: 0, duration: 0.24, ease: "bounce.out" }, 0.09)
+      .to(this.legoTurntable.rotation, { y: baseY - 0.16, duration: 0.07, ease: "power1.inOut" }, 0)
+      .to(this.legoTurntable.rotation, { y: baseY + 0.16, duration: 0.08, ease: "power1.inOut" }, 0.07)
+      .to(this.legoTurntable.rotation, { y: baseY - 0.09, duration: 0.07, ease: "power1.inOut" }, 0.15)
+      .to(this.legoTurntable.rotation, { y: baseY, duration: 0.1, ease: "power2.out" }, 0.22);
+  }
+
+  getLegoScreenPos() {
+    const pos = new THREE.Vector3(30, 1.85, -6.8);
+    pos.project(this.camera);
+    return {
+      x: (pos.x * 0.5 + 0.5) * this.canvas.clientWidth,
+      y: (-pos.y * 0.5 + 0.5) * this.canvas.clientHeight,
+    };
+  }
+
+  flyToLegoIsland() {
+    this.mode = "transition";
+    this.resetLegoBuild();
+    gsap.to(this.camera.position, {
+      x: 30 + 0.5,
+      y: 4.35,
+      z: -6.8 + 8.1,
+      duration: 1.0,
+      ease: "power3.inOut",
+      onComplete: () => {
+        this.mode = "lego";
+      },
+    });
+    gsap.to(this.lookAtTarget, {
+      x: 30,
+      y: 0.85,
+      z: -6.8 + 0.35,
+      duration: 1.0,
+      ease: "power3.inOut",
+    });
   }
 
   buildAugustIsland(cx, cz) {
@@ -1319,7 +1853,7 @@ export class World3D {
     this.setAugustDawnProgress(0);
     this.setAugustSceneStage("home-cake");
     gsap.to(this.camera.position, {
-      x: 48 + 0.35,
+      x: 66 + 0.35,
       y: 5.15,
       z: -6.8 + 8.1,
       duration: 1.0,
@@ -1329,7 +1863,7 @@ export class World3D {
       },
     });
     gsap.to(this.lookAtTarget, {
-      x: 48,
+      x: 66,
       y: 0.25,
       z: -6.8 + 0.65,
       duration: 1.0,
@@ -1708,7 +2242,7 @@ export class World3D {
     this.clearJejuItems();
     // Dynamic Behind-the-Car Chase Camera (frames the entire White 9-Seater Van + all 4 wheels + 3-lane track!)
     gsap.to(this.camera.position, {
-      x: 66,
+      x: 84,
       y: 4.1,
       z: -6.8 + 8.1,
       duration: 1.0,
@@ -1718,7 +2252,7 @@ export class World3D {
       },
     });
     gsap.to(this.lookAtTarget, {
-      x: 66,
+      x: 84,
       y: 0.65,
       z: -6.8 - 10.5,
       duration: 1.0,
@@ -2188,7 +2722,7 @@ export class World3D {
   }
 
   getCozyScreenPos() {
-    const pos = new THREE.Vector3(84 + 1.75, 1.55, -6.8 - 0.35);
+    const pos = new THREE.Vector3(102 + 1.75, 1.55, -6.8 - 0.35);
     pos.project(this.camera);
     return {
       x: (pos.x * 0.5 + 0.5) * this.canvas.clientWidth,
@@ -2200,7 +2734,7 @@ export class World3D {
     this.mode = "transition";
     this.setCozySceneStage("alone", true);
     gsap.to(this.camera.position, {
-      x: 84 + 0.35,
+      x: 102 + 0.35,
       y: 5.15,
       z: -6.8 + 8.1,
       duration: 1.0,
@@ -2210,7 +2744,7 @@ export class World3D {
       },
     });
     gsap.to(this.lookAtTarget, {
-      x: 84,
+      x: 102,
       y: 0.25,
       z: -6.8 + 0.65,
       duration: 1.0,
@@ -2290,34 +2824,34 @@ export class World3D {
       return;
     }
 
-    // Highway sky progression: Day -> Sunset -> Night (August) -> Jeju Blue -> Cozy Dusk -> New Year Night (102)
+    // Highway sky progression: Day (0..46) -> Sunset (46..68) -> Night (August 66) -> Jeju Blue (84) -> Cozy Dusk (102) -> New Year Night (120)
     const x = this.truckX;
-    if (x < 28) {
-      const k = Math.max(0, Math.min(1, x / 28));
+    if (x < 46) {
+      const k = Math.max(0, Math.min(1, Math.max(0, x - 20) / 26));
       TEMP_SKY.copy(SKY_DAY).lerp(SKY_SUNSET, k);
       TEMP_OCEAN.copy(OCEAN_DAY).lerp(OCEAN_SUNSET, k);
       this.sunLight.intensity = 1.65 - k * 0.25;
       this.hemiLight.intensity = 1.1 - k * 0.15;
-    } else if (x < 50) {
-      const k = (x - 28) / 22;
+    } else if (x < 68) {
+      const k = (x - 46) / 22;
       TEMP_SKY.copy(SKY_SUNSET).lerp(SKY_NIGHT, k);
       TEMP_OCEAN.copy(OCEAN_SUNSET).lerp(OCEAN_NIGHT, k);
       this.sunLight.intensity = 1.4 - k * 0.55;
       this.hemiLight.intensity = 0.95 - k * 0.28;
-    } else if (x < 68) {
-      const k = (x - 50) / 18;
+    } else if (x < 86) {
+      const k = (x - 68) / 18;
       TEMP_SKY.copy(SKY_NIGHT).lerp(SKY_JEJU, k);
       TEMP_OCEAN.copy(OCEAN_NIGHT).lerp(OCEAN_JEJU, k);
       this.sunLight.intensity = 0.85 + k * 0.9;
       this.hemiLight.intensity = 0.67 + k * 0.5;
-    } else if (x < 86) {
-      const k = (x - 68) / 18;
+    } else if (x < 104) {
+      const k = (x - 86) / 18;
       TEMP_SKY.copy(SKY_JEJU).lerp(SKY_COZY, k);
       TEMP_OCEAN.copy(OCEAN_JEJU).lerp(OCEAN_COZY, k);
       this.sunLight.intensity = 1.75 - k * 0.85;
       this.hemiLight.intensity = 1.17 - k * 0.42;
     } else {
-      const k = Math.min(1, (x - 86) / 16);
+      const k = Math.min(1, (x - 104) / 16);
       TEMP_SKY.copy(SKY_COZY).lerp(SKY_NIGHT, k);
       TEMP_OCEAN.copy(OCEAN_COZY).lerp(OCEAN_NIGHT, k);
       this.sunLight.intensity = 0.9 - k * 0.08;
@@ -2335,9 +2869,9 @@ export class World3D {
   flyToTitle(instant = false) {
     this.mode = "title";
     const dur = instant ? 0 : 1.0;
-    // Wide scenic establishing shot right above the parked car (no teleport when starting!)
-    gsap.to(this.camera.position, { x: 4.5, y: 7.4, z: 14.5, duration: dur, ease: "power3.inOut" });
-    gsap.to(this.lookAtTarget, { x: 5.5, y: 1.2, z: -3.2, duration: dur, ease: "power3.inOut" });
+    // Frame the parked red convertible right in the sunlit heart of the screen (100% unobstructed!)
+    gsap.to(this.camera.position, { x: 2.0, y: 5.4, z: 11.8, duration: dur, ease: "power3.inOut" });
+    gsap.to(this.lookAtTarget, { x: 1.4, y: 1.05, z: -1.6, duration: dur, ease: "power3.inOut" });
   }
 
   /**
@@ -2435,14 +2969,14 @@ export class World3D {
   flyToPmpDesk() {
     this.mode = "pmp";
     gsap.to(this.camera.position, {
-      x: 30,
+      x: 48,
       y: 4.9,
       z: -6.8 + 8.4,
       duration: 0.9,
       ease: "power3.inOut",
     });
     gsap.to(this.lookAtTarget, {
-      x: 30,
+      x: 48,
       y: 1.8,
       z: -6.8,
       duration: 0.9,
@@ -2460,13 +2994,15 @@ export class World3D {
     const cx =
       targetId === "room"
         ? 12
-        : targetId === "pmp"
+        : targetId === "lego"
         ? 30
-        : targetId === "august"
+        : targetId === "pmp"
         ? 48
-        : targetId === "jeju"
+        : targetId === "august"
         ? 66
-        : 84;
+        : targetId === "jeju"
+        ? 84
+        : 102;
     const cz = -6.8;
     gsap.to(this.lookAtTarget, {
       x: cx + 1.8,
@@ -2485,14 +3021,14 @@ export class World3D {
   flyToPortal() {
     this.mode = "finale";
     gsap.to(this.camera.position, {
-      x: 102,
+      x: 120,
       y: 3.4,
       z: -5.8 + 7.6,
       duration: 1.0,
       ease: "power3.inOut",
     });
     gsap.to(this.lookAtTarget, {
-      x: 102,
+      x: 120,
       y: 2.2,
       z: -5.8,
       duration: 1.0,
@@ -2616,10 +3152,11 @@ export class World3D {
     this.stopJejuRace();
     this.truckX = 0;
     this.truck.position.x = 0;
-    this.cleared = { room: false, pmp: false, august: false, jeju: false, cozy: false };
+    this.cleared = { room: false, lego: false, pmp: false, august: false, jeju: false, cozy: false };
     this.augustDawnProgress = 0;
     this.setAugustDawnProgress(0);
     this.setCozySceneStage("alone", true);
+    this.resetLegoBuild();
     this.nangangRoom.clearFurniture();
     this.flyToTitle();
   }
@@ -2738,9 +3275,31 @@ export class World3D {
       });
     }
 
+    // Live LEGO Island Turntable + Confetti Particles
+    if (this.legoComplete && this.legoTurntable && (this.mode === "lego" || this.mode === "showcase")) {
+      this.legoTurntable.rotation.y += dt * 0.55;
+    }
+    if (this.legoParticles && this.legoParticles.length > 0) {
+      this.legoParticles = this.legoParticles.filter((p) => {
+        p.life -= dt;
+        p.vy -= 4.2 * dt;
+        p.mesh.position.x += p.vx * dt;
+        p.mesh.position.y += p.vy * dt;
+        p.mesh.position.z += p.vz * dt;
+        p.mesh.rotation.x += 5 * dt;
+        p.mesh.rotation.y += 4 * dt;
+        p.mesh.material.opacity = Math.max(0, p.life / p.maxLife);
+        if (p.life <= 0) {
+          this.legoFxLayer.remove(p.mesh);
+          return false;
+        }
+        return true;
+      });
+    }
+
     if (this.mode === "title") {
       // Lively idle scene: gentle camera drift + happy bobbing passengers & convertible idle bounce!
-      this.camera.position.x = 4.5 + Math.sin(elapsed * 0.16) * 0.85;
+      this.camera.position.x = 2.0 + Math.sin(elapsed * 0.22) * 0.65;
       this.truckBody.position.y = Math.sin(elapsed * 5.2) * 0.032;
       this.passengers.position.y = Math.abs(Math.sin(elapsed * 5.2 - 0.4)) * 0.045;
       this.passengers.rotation.z = Math.sin(elapsed * 2.6) * 0.04;
@@ -2751,12 +3310,13 @@ export class World3D {
       if (this.driveInput.right) moving += 1;
 
       if (moving !== 0) {
-        let maxX = LANDMARKS[5].x;
+        let maxX = LANDMARKS[6].x;
         if (!this.cleared.room) maxX = LANDMARKS[0].x;
-        else if (!this.cleared.pmp) maxX = LANDMARKS[1].x;
-        else if (!this.cleared.august) maxX = LANDMARKS[2].x;
-        else if (!this.cleared.jeju) maxX = LANDMARKS[3].x;
-        else if (!this.cleared.cozy) maxX = LANDMARKS[4].x;
+        else if (!this.cleared.lego) maxX = LANDMARKS[1].x;
+        else if (!this.cleared.pmp) maxX = LANDMARKS[2].x;
+        else if (!this.cleared.august) maxX = LANDMARKS[3].x;
+        else if (!this.cleared.jeju) maxX = LANDMARKS[4].x;
+        else if (!this.cleared.cozy) maxX = LANDMARKS[5].x;
 
         this.truckX = Math.max(-2, Math.min(maxX, this.truckX + moving * speed * dt));
         this.truck.position.x = this.truckX;
@@ -2784,13 +3344,15 @@ export class World3D {
       const cx =
         this.showcaseTargetId === "room"
           ? 12
-          : this.showcaseTargetId === "pmp"
+          : this.showcaseTargetId === "lego"
           ? 30
-          : this.showcaseTargetId === "august"
+          : this.showcaseTargetId === "pmp"
           ? 48
-          : this.showcaseTargetId === "jeju"
+          : this.showcaseTargetId === "august"
           ? 66
-          : 84;
+          : this.showcaseTargetId === "jeju"
+          ? 84
+          : 102;
       const cz = -6.8;
       const angle = 0.92 + Math.sin(elapsed * 0.14) * 0.055;
       const radius = 9.4;
@@ -2908,8 +3470,8 @@ export class World3D {
         this.jejuSpeed += (16.5 - this.jejuSpeed) * 0.08;
       }
 
-      this.camera.position.x += (66 + this.jejuVan.position.x * 0.42 - this.camera.position.x) * 0.14;
-      this.lookAtTarget.x += (66 + this.jejuVan.position.x * 0.35 - this.lookAtTarget.x) * 0.14;
+      this.camera.position.x += (84 + this.jejuVan.position.x * 0.42 - this.camera.position.x) * 0.14;
+      this.lookAtTarget.x += (84 + this.jejuVan.position.x * 0.35 - this.lookAtTarget.x) * 0.14;
 
       // Scroll curbs, lane dashes, tangerine trees, & wind turbines toward camera!
       this.jejuScrollProps.forEach((obj) => {

@@ -1,19 +1,36 @@
 // Audible, crisp retro-modern handheld SFX + Cozy Nintendo-style Procedural BGM via Web Audio API
 let sfxEnabled = true;
 let audioCtx = null;
+let masterBus = null;
 
 // BGM Scheduler State
 let bgmTimer = null;
-let bgmMood = "roadtrip"; // 'roadtrip' | 'pmp' | 'finale'
+let bgmMood = "roadtrip"; // 'roadtrip' | 'pmp' | 'urgent' | 'night' | 'jeju' | 'finale'
 let bgmStep = 0;
 let bgmStarted = false;
 
 function getAudioCtx() {
   if (!audioCtx) {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtx) audioCtx = new AudioCtx();
+    if (AudioCtx) {
+      audioCtx = new AudioCtx();
+      // Warm master boost + soft limiter so phone speakers sound loud, full, and never clip!
+      const boost = audioCtx.createGain();
+      boost.gain.value = 1.75;
+      const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -10;
+      comp.knee.value = 16;
+      comp.ratio.value = 6;
+      boost.connect(comp);
+      comp.connect(audioCtx.destination);
+      masterBus = boost;
+    }
   }
   return audioCtx;
+}
+
+function getAudioOut(ctx) {
+  return masterBus || ctx.destination;
 }
 
 // Cozy musical patterns (frequencies in Hz, 0 = rest)
@@ -34,7 +51,7 @@ const BGM_TRACKS = {
       196.0, 0, 0, 0, 196.0, 0, 130.81, 0,
     ],
     wave: "triangle",
-    vol: 0.085,
+    vol: 0.125,
   },
   // Upbeat energetic 15s PMP focus arcade beat
   pmp: {
@@ -48,7 +65,7 @@ const BGM_TRACKS = {
       146.83, 0, 146.83, 0, 196.0, 0, 196.0, 0,
     ],
     wave: "square",
-    vol: 0.055,
+    vol: 0.082,
   },
   // Tense ER heartbeat & minor pulse for sudden midnight emergency
   urgent: {
@@ -62,7 +79,7 @@ const BGM_TRACKS = {
       98.0, 98.0, 0, 0, 110.0, 0, 130.81, 0,
     ],
     wave: "triangle",
-    vol: 0.068,
+    vol: 0.105,
     warmPad: false,
   },
   // Warm, tender Rhodes-style lullaby for quiet overnight companionship
@@ -81,7 +98,7 @@ const BGM_TRACKS = {
       196.0, 0, 0, 0, 130.81, 0, 0, 0,
     ],
     wave: "sine",
-    vol: 0.075,
+    vol: 0.115,
     warmPad: true,
   },
   // Breezy, exhilarating Mario-Kart-style sunny coastal racing beat for 2026.09 Jeju 9.81 Park!
@@ -100,7 +117,7 @@ const BGM_TRACKS = {
       196.0, 0, 196.0, 0, 130.81, 0, 0, 0,
     ],
     wave: "triangle",
-    vol: 0.085,
+    vol: 0.125,
     warmPad: false,
   },
   // Dreamy warm music-box chime for 2027 starry finale
@@ -119,7 +136,7 @@ const BGM_TRACKS = {
       196.0, 0, 0, 0, 130.81, 0, 0, 0,
     ],
     wave: "sine",
-    vol: 0.095,
+    vol: 0.135,
     warmPad: true,
   },
 };
@@ -132,7 +149,7 @@ function playBgmNote(ctx, freq, wave, vol, dur, warmPad = false) {
   osc.type = wave;
   osc.frequency.setValueAtTime(freq, now);
   osc.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(getAudioOut(ctx));
   gain.gain.setValueAtTime(0.001, now);
   gain.gain.linearRampToValueAtTime(vol, now + (warmPad ? 0.04 : 0.018));
   gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * (warmPad ? 1.85 : 1.0));
@@ -146,7 +163,7 @@ function playBgmNote(ctx, freq, wave, vol, dur, warmPad = false) {
     overtone.type = "triangle";
     overtone.frequency.setValueAtTime(freq * 2, now);
     overtone.connect(oGain);
-    oGain.connect(ctx.destination);
+    oGain.connect(getAudioOut(ctx));
     oGain.gain.setValueAtTime(0.0005, now);
     oGain.gain.linearRampToValueAtTime(vol * 0.28, now + 0.05);
     oGain.gain.exponentialRampToValueAtTime(0.0005, now + dur * 1.4);
@@ -213,7 +230,7 @@ export function playSfx(type) {
         const g = ctx.createGain();
         o.type = "triangle";
         o.connect(g);
-        g.connect(ctx.destination);
+        g.connect(getAudioOut(ctx));
         o.frequency.setValueAtTime(freq, now + i * 0.16);
         g.gain.setValueAtTime(0.24, now + i * 0.16);
         g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.14);
@@ -225,7 +242,7 @@ export function playSfx(type) {
       const gain = ctx.createGain();
       osc.type = "sine";
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(getAudioOut(ctx));
       osc.frequency.setValueAtTime(420, now);
       osc.frequency.exponentialRampToValueAtTime(720, now + 0.06);
       gain.gain.setValueAtTime(0.22, now);
@@ -237,7 +254,7 @@ export function playSfx(type) {
       const gain = ctx.createGain();
       osc.type = "triangle";
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(getAudioOut(ctx));
       osc.frequency.setValueAtTime(520, now);
       osc.frequency.exponentialRampToValueAtTime(820, now + 0.06);
       gain.gain.setValueAtTime(0.22, now);
@@ -249,7 +266,7 @@ export function playSfx(type) {
       const gain = ctx.createGain();
       osc.type = "sine";
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(getAudioOut(ctx));
       osc.frequency.setValueAtTime(210, now);
       osc.frequency.exponentialRampToValueAtTime(75, now + 0.16);
       gain.gain.setValueAtTime(0.28, now);
@@ -261,7 +278,7 @@ export function playSfx(type) {
       const cGain = ctx.createGain();
       chime.type = "triangle";
       chime.connect(cGain);
-      cGain.connect(ctx.destination);
+      cGain.connect(getAudioOut(ctx));
       chime.frequency.setValueAtTime(660, now + 0.08);
       chime.frequency.setValueAtTime(990, now + 0.15);
       cGain.gain.setValueAtTime(0.2, now + 0.08);
@@ -273,7 +290,7 @@ export function playSfx(type) {
       const gain = ctx.createGain();
       osc.type = "sine";
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(getAudioOut(ctx));
       osc.frequency.setValueAtTime(660, now);
       osc.frequency.setValueAtTime(920, now + 0.06);
       gain.gain.setValueAtTime(0.24, now);
@@ -285,7 +302,7 @@ export function playSfx(type) {
       const gain = ctx.createGain();
       osc.type = "sawtooth";
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(getAudioOut(ctx));
       osc.frequency.setValueAtTime(200, now);
       osc.frequency.exponentialRampToValueAtTime(90, now + 0.2);
       gain.gain.setValueAtTime(0.2, now);
@@ -299,7 +316,7 @@ export function playSfx(type) {
         const g = ctx.createGain();
         o.type = "sine";
         o.connect(g);
-        g.connect(ctx.destination);
+        g.connect(getAudioOut(ctx));
         o.frequency.setValueAtTime(freq, now + i * 0.04);
         g.gain.setValueAtTime(0.16, now + i * 0.04);
         g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.45);
@@ -312,7 +329,7 @@ export function playSfx(type) {
         const g = ctx.createGain();
         o.type = "triangle";
         o.connect(g);
-        g.connect(ctx.destination);
+        g.connect(getAudioOut(ctx));
         o.frequency.setValueAtTime(freq, now + i * 0.09);
         g.gain.setValueAtTime(0.24, now + i * 0.09);
         g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.28);

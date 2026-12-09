@@ -266,59 +266,126 @@ html, body {
 .hidden { display: none !important; }
 
 /* LAYER 0: TITLE */
+/* LAYER 0: SUNLIT SWITCH-STYLE OPEN-SKY TITLE COVER (ZERO DARK MODAL!) */
 #layerTitle {
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 20px;
+  justify-content: space-between;
+  padding: clamp(46px, 11vh, 62px) 20px clamp(14px, 4vh, 24px);
 }
 
-.title-glass-card {
-  max-width: 580px;
-  background: var(--glass-bg);
-  border: 1.5px solid var(--glass-border);
-  border-radius: 18px;
-  padding: clamp(18px, 3.5vh, 30px) clamp(20px, 4vw, 34px);
-  text-align: center;
-  backdrop-filter: blur(12px);
+.title-hero-top {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(10px, 2vh, 16px);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  gap: 6px;
+  text-align: center;
   animation: titleFloat 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.title-date-pill {
+  display: inline-block;
+  font-family: "JetBrains Mono", "Noto Sans TC", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #92400e;
+  background: rgba(255, 253, 248, 0.94);
+  border: 2px solid #fde68a;
+  padding: 3px 14px;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+}
+
+.title-game-logo {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  font-family: "Noto Sans TC", sans-serif;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+
+.logo-year {
+  font-family: "Chakra Petch", sans-serif;
+  font-size: clamp(34px, 8.5vh, 56px);
+  font-weight: 900;
+  color: #fffbeb;
+  text-shadow:
+    0 3px 0 #d97706,
+    0 6px 0 #92400e,
+    0 12px 24px rgba(15, 23, 42, 0.35);
+}
+
+.logo-main {
+  font-size: clamp(28px, 7.2vh, 46px);
+  color: #ffffff;
+  text-shadow:
+    0 3px 0 #0284c7,
+    0 6px 0 #0369a1,
+    0 12px 24px rgba(15, 23, 42, 0.35);
+}
+
+.title-hero-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-start-pill {
+  background: linear-gradient(180deg, #ff6b6b 0%, #e11d48 100%);
+  color: #ffffff;
+  border: 3px solid #fffdf8;
+  border-radius: 999px;
+  padding: 10px 30px;
+  font-family: "Noto Sans TC", sans-serif;
+  font-size: clamp(14px, 2.6vh, 17px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow:
+    0 5px 0 #9f1239,
+    0 12px 28px rgba(15, 23, 42, 0.38);
+  animation: ctaBreath 2.1s ease-in-out infinite;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.title-start-pill:hover {
+  filter: brightness(1.06);
+}
+
+.title-start-pill:active {
+  animation: none;
+  transform: translateY(3px) scale(0.97);
+  box-shadow:
+    0 2px 0 #9f1239,
+    0 6px 14px rgba(15, 23, 42, 0.35);
+}
+
+.title-micro-hint {
+  font-family: "Noto Sans TC", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 3px 12px;
+  border-radius: 999px;
 }
 
 @keyframes titleFloat {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
-}
-
-#btnStart {
-  animation: ctaBreath 2.1s ease-in-out infinite;
+  50% { transform: translateY(-5px); }
 }
 
 @keyframes ctaBreath {
-  0%, 100% { transform: skewX(-10deg) scale(1); }
-  50% { transform: skewX(-10deg) scale(1.05); }
-}
-
-.title-glass-card h1 {
-  font-family: "Chakra Petch", "Noto Sans TC", sans-serif;
-  font-size: clamp(28px, 5.5vh, 46px);
-  font-weight: 900;
-  font-style: italic;
-}
-
-.title-glass-card p {
-  font-size: clamp(13px, 2vh, 14px);
-  line-height: 1.65;
-  color: #cbd5e1;
-}
-
-.hint-line {
-  font-family: "JetBrains Mono", "Noto Sans TC", sans-serif;
-  font-size: 11px;
-  color: #94a3b8;
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
 }
 
 /* LAYER 1: FLOATING COUPLE CAR SPEECH BUBBLE */
@@ -553,10 +620,10 @@ html, body {
 .dock-round {
   font-family: "JetBrains Mono", monospace;
   font-size: 10px;
-  font-weight: 800;
-  background: #fef3c7;
-  color: #b45309;
-  padding: 2px 8px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #64748b;
+  padding: 2px 7px;
   border-radius: 999px;
 }
 
@@ -716,7 +783,8 @@ html, body {
   color: var(--yellow);
 }
 
-/* LAYER 3.5 & 3.9: AUGUST GUARDIAN NIGHT + COZY LIVING ROOM DOCK */
+/* LAYER 2.5, 3.5 & 3.9: LEGO + AUGUST + COZY LIVING ROOM DOCK */
+#layerLego,
 #layerAugust,
 #layerCozy {
   align-items: flex-end;
@@ -744,6 +812,220 @@ html, body {
   background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
   border-color: #f59e0b;
   color: #92400e;
+}
+
+/* Cozy Switch / Animal-Crossing style Unified 2-Line Speech Bubble (sits right beside their faces in left open sky!) */
+.lego-quip-bubble {
+  position: fixed;
+  top: 56px;
+  right: calc(50% + 28px);
+  width: max-content;
+  max-width: min(226px, 42vw);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  background: rgba(255, 253, 248, 0.98);
+  color: #1e293b;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  border-radius: 18px;
+  padding: 9px 14px 10px;
+  font-family: "Noto Sans TC", sans-serif;
+  text-align: left;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.12);
+  z-index: 26;
+  pointer-events: none;
+  opacity: 1;
+  transform-origin: right center;
+  transition: opacity 0.26s ease, transform 0.26s ease;
+}
+
+.lego-quip-bubble.is-hidden {
+  opacity: 0;
+  transform: translateX(10px) scale(0.88);
+}
+
+.lego-quip-speaker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: #f43f5e;
+}
+
+.lego-quip-speaker::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.lego-quip-bubble.speaker-boy .lego-quip-speaker {
+  color: #2563eb;
+}
+
+.lego-quip-bubble.speaker-girl .lego-quip-speaker {
+  color: #f43f5e;
+}
+
+.lego-quip-text {
+  font-size: clamp(12.5px, 2.2vh, 13.5px);
+  font-weight: 800;
+  line-height: 1.45;
+  text-wrap: balance;
+  color: inherit;
+}
+
+/* Soft right-pointing speech tail pointing right at the LEGO couple's faces */
+.lego-quip-bubble::after {
+  content: "";
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 9px solid rgba(255, 253, 248, 0.98);
+  filter: drop-shadow(2px 2px 2px rgba(15, 23, 42, 0.12));
+}
+
+.lego-quip-bubble.is-alert {
+  background: #e11d48;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 12px 28px rgba(225, 29, 72, 0.42);
+}
+
+.lego-quip-bubble.is-alert .lego-quip-speaker {
+  color: #fde047;
+}
+
+.lego-quip-bubble.is-alert::after {
+  border-left-color: #e11d48;
+}
+
+.lego-quip-bubble.is-win {
+  background: #fffbeb;
+  color: #78350f;
+  border-color: #fbbf24;
+  box-shadow: 0 12px 28px rgba(245, 158, 11, 0.35);
+}
+
+.lego-quip-bubble.is-win .lego-quip-speaker {
+  color: #d97706;
+}
+
+.lego-quip-bubble.is-win::after {
+  border-left-color: #fffbeb;
+}
+
+.lego-quip-bubble.quip-pop {
+  animation: quipComicPop 0.38s cubic-bezier(0.22, 1.45, 0.36, 1) forwards;
+}
+
+.lego-quip-bubble.quip-shake {
+  animation: quipComicShake 0.44s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+@keyframes quipComicPop {
+  0% {
+    opacity: 0;
+    transform: translateX(18px) scale(0.68);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(-4px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes quipComicShake {
+  0% { opacity: 0; transform: translateX(14px) scale(0.75); }
+  25% { opacity: 1; transform: translateX(-8px) scale(1.03); }
+  50% { transform: translateX(6px) scale(1.01); }
+  75% { transform: translateX(-4px) scale(1); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.lego-wardrobe-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.wardrobe-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 4px 6px;
+}
+
+.w-slot-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: #64748b;
+  text-align: center;
+}
+
+.w-slot-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.w-arrow {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.14s ease, transform 0.1s ease;
+}
+
+.w-arrow:hover {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+}
+
+.w-arrow:active {
+  transform: scale(0.9);
+}
+
+.w-val {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 900;
+  color: #0f172a;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.w-verify-btn {
+  height: 100%;
+  padding: 8px 14px;
+  white-space: nowrap;
 }
 
 .aug-choice-dock {
@@ -1504,20 +1786,31 @@ html, body {
   position: absolute;
   transform: translate(-50%, -50%);
   font-family: "Chakra Petch", "Noto Sans TC", sans-serif;
-  font-size: 20px;
+  font-size: 15px;
   font-weight: 900;
-  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.45);
   white-space: nowrap;
-  animation: fxRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fxRise 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.fx-pop.good { color: #38bdf8; }
-.fx-pop.bad { color: #ff4d6d; }
+.fx-pop.good {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.fx-pop.bad {
+  background: #dc2626;
+  color: #ffffff;
+}
 
 @keyframes fxRise {
-  0% { opacity: 0; transform: translate(-50%, -20%) scale(0.6); }
-  25% { opacity: 1; transform: translate(-50%, -80%) scale(1.18); }
-  100% { opacity: 0; transform: translate(-50%, -170%) scale(0.95); }
+  0% { opacity: 0; transform: translate(-50%, -10%) scale(0.65); }
+  18% { opacity: 1; transform: translate(-50%, -65%) scale(1.1); }
+  75% { opacity: 1; transform: translate(-50%, -95%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -140%) scale(0.95); }
 }
 
 /* =========================================

@@ -45,6 +45,7 @@ const layers = {
   highway: document.getElementById("layerHighway"),
   showcase: document.getElementById("layerShowcase"),
   room: document.getElementById("layerRoom"),
+  lego: document.getElementById("layerLego"),
   pmp: document.getElementById("layerPmp"),
   august: document.getElementById("layerAugust"),
   jeju: document.getElementById("layerJeju"),
@@ -68,6 +69,7 @@ function shakeScreen() {
 function updateAlbumCounter(animate = false) {
   const count =
     (world.cleared.room ? 1 : 0) +
+    (world.cleared.lego ? 1 : 0) +
     (world.cleared.pmp ? 1 : 0) +
     (world.cleared.august ? 1 : 0) +
     (world.cleared.jeju ? 1 : 0) +
@@ -110,11 +112,11 @@ function bindPad(btn, dir) {
 bindPad(document.getElementById("padLeft"), "left");
 bindPad(document.getElementById("padRight"), "right");
 
-// Smooth drag-to-orbit inside 3D Nangang Room (works cleanly on mobile touch & DevTools emulation)
+// Smooth drag-to-orbit inside 3D Nangang Room & 360° Turntable Spin inside LEGO Wardrobe!
 let orbiting = false;
 let lastOrbitX = 0;
 canvas.addEventListener("pointerdown", (e) => {
-  if (world.mode !== "room") return;
+  if (world.mode !== "room" && world.mode !== "lego") return;
   orbiting = true;
   lastOrbitX = e.clientX;
   try {
@@ -124,10 +126,14 @@ canvas.addEventListener("pointerdown", (e) => {
   }
 });
 canvas.addEventListener("pointermove", (e) => {
-  if (!orbiting || world.mode !== "room") return;
+  if (!orbiting) return;
   const dx = e.clientX - lastOrbitX;
   lastOrbitX = e.clientX;
-  world.roomOrbitOffset = Math.max(-0.45, Math.min(0.45, world.roomOrbitOffset - dx * 0.0032));
+  if (world.mode === "room") {
+    world.roomOrbitOffset = Math.max(-0.45, Math.min(0.45, world.roomOrbitOffset - dx * 0.0032));
+  } else if (world.mode === "lego" && world.legoTurntable) {
+    world.legoTurntable.rotation.y += dx * 0.012;
+  }
 });
 const endOrbit = () => {
   orbiting = false;
@@ -157,24 +163,32 @@ function pauseBrieflyForStory() {
 
 // Discrete milestone banter zones with breathing room between them (no jarring mid-drive text swaps!)
 const ROAD_BANTER = [
-  { id: "start", min: -2, max: 2.8, who: "副駕駛座", speaker: "b", text: "欸，中和五樓的最後一箱都搬上車了嗎？我腿好軟喔⋯⋯" },
-  { id: "near-home", min: 5.2, max: 8.4, who: "駕駛座", speaker: "a", text: "搬完啦！跟五樓樓梯說掰掰，前面就是我們的新家了！" },
-  { id: "after-home", min: 15.8, max: 19.6, who: "駕駛座", speaker: "a", text: "新家好舒服喔，接下來每個週末都要在沙發躺平⋯⋯" },
-  { id: "near-pmp", min: 22.8, max: 26.4, who: "副駕駛座", speaker: "b", text: "醒醒！你忘記二月底剛報名什麼了嗎？假日學生開學囉！" },
-  { id: "sunset", min: 34.0, max: 38.5, who: "副駕駛座", speaker: "b", text: "對了，八月底提前幫我慶生那晚⋯⋯我們這輩子應該都忘不掉吧？" },
-  { id: "near-august", min: 41.0, max: 44.6, who: "駕駛座", speaker: "a", text: "嗚嗚，本來想提前幫你過九月生日，結果變成了急診室兩日遊⋯⋯" },
-  { id: "after-august", min: 52.0, max: 56.2, who: "副駕駛座", speaker: "b", text: "康復後九月飛去濟州島，六天都是超幸運的好天氣！" },
-  { id: "near-jeju", min: 59.0, max: 62.6, who: "駕駛座", speaker: "a", text: "欸我第一次在國外開車，後面還載著妳兩個妹妹，手心有點冒汗欸⋯⋯" },
-  { id: "after-jeju", min: 70.0, max: 74.2, who: "副駕駛座", speaker: "b", text: "這次跟妹妹們兜風超開心，但我偷偷期待下次只有我們兩個人出國的那天！" },
-  { id: "near-cozy", min: 76.8, max: 80.5, who: "駕駛座", speaker: "a", text: "回到台北後工作又一路忙到年底了⋯⋯前面亮著暖燈的是我們家客廳嗎？" },
-  { id: "after-cozy", min: 88.2, max: 92.2, who: "副駕駛座", speaker: "b", text: "說好囉，2027 的行事曆要幫我留空位！" },
-  { id: "near-2027", min: 94.8, max: 98.6, who: "駕駛座", speaker: "a", text: "天色暗下來了，前面亮亮的那裡是 2027 嗎？" },
+  { id: "start", min: -2, max: 2.8, speaker: "b", text: "在中和爬了2年的5樓，小腿肌都炸出來了⋯⋯" },
+  { id: "near-home", min: 5.2, max: 8.4, speaker: "a", text: "解脫啦！以後有電梯可以搭，跟五樓樓梯正式說掰掰！" },
+  { id: "after-home", min: 15.8, max: 19.6, speaker: "a", text: "搬進來沒多久就 2/13 四週年，那頓法餐一道一道上，超有儀式感欸！" },
+  { id: "near-lego", min: 22.8, max: 26.4, speaker: "b", text: "對呀！欸你看前面——客廳那組樂高，怎麼長得怪怪的？！" },
+  { id: "after-lego", min: 34.0, max: 37.8, speaker: "a", text: "搬完家又過完週年，接下來週末我只想在沙發當一顆馬鈴薯⋯⋯" },
+  { id: "near-pmp", min: 40.8, max: 44.4, speaker: "b", text: "醒醒！你忘記二月底報名什麼了嗎？假日學生開學囉！" },
+  { id: "sunset", min: 52.0, max: 56.5, speaker: "b", text: "對了，八月底提前幫我慶生那晚⋯⋯這輩子應該都忘不掉吧？" },
+  { id: "near-august", min: 59.0, max: 62.6, speaker: "a", text: "嗚嗚，本來想提前幫你過九月生日，結果變急診室兩日遊⋯⋯" },
+  { id: "after-august", min: 70.0, max: 74.2, speaker: "b", text: "熬過八月大病，九月直接飛濟州島！這趟你可是專屬司機喔～" },
+  { id: "near-jeju", min: 77.0, max: 80.6, speaker: "a", text: "欸我第一次在國外開車，後面還坐妳兩個妹妹，手心已經在冒汗了⋯⋯" },
+  { id: "after-jeju", min: 88.0, max: 92.2, speaker: "b", text: "在濟州島看海兜風好放鬆喔，完全不想回台北面對星期一⋯⋯" },
+  { id: "near-cozy", min: 94.8, max: 98.5, speaker: "a", text: "結果一回來我就一路加班到年底⋯⋯欸，前面亮暖燈的是我們家嗎？" },
+  { id: "after-cozy", min: 106.2, max: 110.2, speaker: "b", text: "不知不覺，我們已經開到 2026 的最後一天了欸⋯⋯" },
+  { id: "near-2027", min: 112.8, max: 116.6, speaker: "a", text: "咦，天空突然變星空了！前面發光的那裡，該不會就是 2027 吧？" },
 ];
 
-function setBubbleContent(speaker, whoLabel, msgText, btnLabel = null) {
+function setBubbleContent(speaker, dateLabel, msgText, btnLabel = null) {
   carBubble.classList.remove("hidden");
   carBubble.classList.toggle("speaker-b", speaker === "b");
-  bubbleWho.textContent = whoLabel;
+  if (dateLabel) {
+    bubbleWho.textContent = dateLabel;
+    bubbleWho.classList.remove("hidden");
+  } else {
+    bubbleWho.textContent = "";
+    bubbleWho.classList.add("hidden");
+  }
   bubbleMsg.textContent = msgText;
 
   // Crisp spring pop-in animation (button pops simultaneously with dialogue!)
@@ -238,10 +252,9 @@ function pollHighway() {
         currentLandmark = lm;
         lastBanterId = stateKey;
         const spk = isCleared && lm.clearedSpeaker ? lm.clearedSpeaker : lm.speaker;
-        const who = spk === "A" ? "駕駛座" : "副駕駛座";
         const prompt = isCleared && lm.clearedPrompt ? lm.clearedPrompt : lm.prompt;
         const btnText = isCleared ? lm.clearedBtnText : lm.btnText;
-        setBubbleContent(spk === "A" ? "a" : "b", `${who} · ${lm.date}`, prompt, btnText);
+        setBubbleContent(spk === "A" ? "a" : "b", lm.date, prompt, btnText);
         if (!isCleared && !seenBanterIds.has(stateKey)) {
           seenBanterIds.add(stateKey);
           pauseBrieflyForStory();
@@ -253,7 +266,7 @@ function pollHighway() {
       if (hit) {
         if (hit.id !== lastBanterId) {
           lastBanterId = hit.id;
-          setBubbleContent(hit.speaker, hit.who, hit.text, null);
+          setBubbleContent(hit.speaker, null, hit.text, null);
           if (!seenBanterIds.has(hit.id)) {
             seenBanterIds.add(hit.id);
             if (hit.id !== "start") pauseBrieflyForStory();
@@ -274,6 +287,8 @@ function triggerEnterLandmark() {
   playSfx("click");
   if (currentLandmark.id === "room") {
     enterNangangRoom();
+  } else if (currentLandmark.id === "lego") {
+    enterLegoIsland();
   } else if (currentLandmark.id === "pmp") {
     enterPmpDesk();
   } else if (currentLandmark.id === "august") {
@@ -339,21 +354,21 @@ const dockOptions = document.querySelector(".dock-options");
 const ROOM_ROUNDS = [
   {
     slot: "sofa",
-    tag: "ROUND 1 / 3 // 客廳靈魂",
+    tag: "1 / 3",
     q: "南港新家的沙發，要挑哪一款？",
     a: { title: "溫潤奶茶雙人沙發", cost: "荷包 -15% · 實用 +30%", w: 15, h: 30, msg: "奶茶色雙人沙發降落！溫柔又百搭！" },
-    b: { title: "奶油雲朵 L 型大沙發", cost: "荷包 -35% · 爽度 +40%", w: 35, h: 40, msg: "純白澎軟雲朵 L 型沙發定位！荷包在哭但躺起來超爽！" },
+    b: { title: "奶油雲朵 L 型大沙發", cost: "荷包 -35% · 舒適 +40%", w: 35, h: 40, msg: "純白澎軟雲朵 L 型沙發定位！荷包在哭但躺起來超舒服！" },
   },
   {
     slot: "table",
-    tag: "ROUND 2 / 3 // 家的核心",
+    tag: "2 / 3",
     q: "吃飯跟一起用電腦的餐桌組怎麼挑？",
     a: { title: "北歐極簡白餐桌組（含餐椅）", cost: "荷包 -15% · 實用 +30%", w: 15, h: 30, msg: "白色餐桌配成對木椅降落，乾淨明亮！" },
     b: { title: "溫潤胡桃實木大餐桌組", cost: "荷包 -30% · 溫度 +35%", w: 30, h: 35, msg: "實木大餐桌＋餐椅定位！在家吃飯瞬間像咖啡廳！" },
   },
   {
     slot: "appliance",
-    tag: "ROUND 3 / 3 // 夢幻家電升級",
+    tag: "3 / 3",
     q: "最後一筆大預算，要投資哪組家電神器？",
     a: { title: "奶油霧面雙門大冰箱", cost: "荷包 -25% · 生活 +40%", w: 25, h: 40, msg: "雙門大冰箱進駐右後牆，連冰箱磁鐵便條紙都貼好了！" },
     b: { title: "大螢幕電視櫃 ＋ 掃拖機器人", cost: "荷包 -30% · 解放雙手 +45%", w: 30, h: 45, msg: "看地板！掃拖機器人真的開始自己滿屋子巡邏掃地了！" },
@@ -367,7 +382,7 @@ let roomLocked = false;
 
 function updateRoomHud() {
   hudDynamicStats.innerHTML = `
-    <span class="stat-chip pink">荷包 HP ${roomWallet}%</span>
+    <span class="stat-chip pink">荷包 ${roomWallet}%</span>
     <span class="stat-chip cyan">家園度 ${roomHome}%</span>
   `;
 }
@@ -444,6 +459,189 @@ btnRoomToKeepsake.addEventListener("click", () => {
 
 roomOptA.addEventListener("click", () => chooseRoomOption("A"));
 roomOptB.addEventListener("click", () => chooseRoomOption("B"));
+
+/* =========================================
+   STAGE 2: 2026.02.13 4TH ANNIVERSARY LEGO WARDROBE (自由換裝裝備間)
+========================================= */
+const legoDock = document.getElementById("legoDock");
+const legoQuipBubble = document.getElementById("legoQuipBubble");
+const legoStepPill = document.getElementById("legoStepPill");
+const legoStoryText = document.getElementById("legoStoryText");
+const legoQuizRow = document.getElementById("legoQuizRow");
+const legoDoneRow = document.getElementById("legoDoneRow");
+const btnLegoVerify = document.getElementById("btnLegoVerify");
+const btnLegoToKeepsake = document.getElementById("btnLegoToKeepsake");
+const wValBody = document.getElementById("wValBody");
+const legoQuipText = document.getElementById("legoQuipText");
+const wValHead = document.getElementById("wValHead");
+const wValProp = document.getElementById("wValProp");
+const wArrows = document.querySelectorAll(".w-arrow");
+
+const LEGO_WARDROBE = {
+  body: [
+    { key: "xmas", label: "聖誕毛衣", speaker: "boy", quip: "紅配綠聖誕毛衣？！二月過聖誕會不會太早～" },
+    { key: "suit", label: "特務西裝", speaker: "girl", quip: "全黑西裝配紅領帶，我們要去拍黑衣人喔哈哈！" },
+    { key: "real", label: "藍粉外套", speaker: "boy", quip: "深藍配粉紅條紋，這套穿起來好像蠻順眼的？" },
+  ],
+  head: [
+    { key: "shades", label: "黑大墨鏡", speaker: "girl", quip: "戴這麼大副黑墨鏡吃法餐，看得到牛排嗎？" },
+    { key: "blonde", label: "外國金髮", speaker: "boy", quip: "突然變外國金髮情侶？這哪兩位陌生人啦！" },
+    { key: "real", label: "招牌圓鏡", speaker: "girl", quip: "圓框眼鏡戴上去，感覺整個人溫和很多欸～" },
+  ],
+  prop: [
+    { key: "dino", label: "綠色恐龍", speaker: "boy", quip: "旁邊站隻綠色小暴龍，怎麼有點帥又有點可愛？" },
+    { key: "cake", label: "草莓蛋糕", speaker: "girl", quip: "雙層草莓蛋糕看起來超好吃，好想偷吃一口～" },
+    { key: "real", label: "禮物愛心", speaker: "boy", quip: "禮物盒跟紅愛心擺旁邊，氣氛突然變好浪漫喔！" },
+  ],
+};
+
+let legoIdx = { body: 0, head: 0, prop: 0 };
+let legoQuipTimer = null;
+
+function spawnLegoPop(text, isGood = true) {
+  const pos = world.getLegoScreenPos();
+  const el = document.createElement("div");
+  el.className = `fx-pop ${isGood ? "good" : "bad"}`;
+  el.style.left = `${Math.max(100, Math.min(window.innerWidth - 100, pos.x))}px`;
+  el.style.top = `${Math.max(72, Math.min(window.innerHeight - 135, pos.y))}px`;
+  el.textContent = text;
+  fxPopLayer.appendChild(el);
+  setTimeout(() => el.remove(), 1450);
+}
+
+function showLegoQuip(text, { tone = "normal", duration = 4500 } = {}) {
+  if (legoQuipTimer) {
+    clearTimeout(legoQuipTimer);
+    legoQuipTimer = null;
+  }
+  legoQuipText.textContent = text;
+
+  legoQuipBubble.classList.remove("is-hidden", "is-alert", "is-win", "quip-pop", "quip-shake");
+  if (tone === "alert") {
+    legoQuipBubble.classList.add("is-alert");
+  } else if (tone === "win") {
+    legoQuipBubble.classList.add("is-win");
+  }
+
+  void legoQuipBubble.offsetWidth;
+  legoQuipBubble.classList.add(tone === "alert" ? "quip-shake" : "quip-pop");
+
+  legoQuipTimer = setTimeout(() => {
+    legoQuipBubble.classList.remove("quip-pop", "quip-shake");
+    legoQuipBubble.classList.add("is-hidden");
+    legoQuipTimer = null;
+  }, duration);
+}
+
+function syncLegoWardrobeLabels() {
+  wValBody.textContent = LEGO_WARDROBE.body[legoIdx.body].label;
+  wValHead.textContent = LEGO_WARDROBE.head[legoIdx.head].label;
+  wValProp.textContent = LEGO_WARDROBE.prop[legoIdx.prop].label;
+}
+
+function enterLegoIsland() {
+  startBgm("roadtrip");
+  playSfx("click");
+  // Start with a hilarious mismatched combo so he bursts out laughing immediately!
+  legoIdx = { body: 0, head: 0, prop: 0 };
+  legoDock.classList.remove("is-dawn");
+  legoStepPill.textContent = "四週年樂高裝備間";
+  legoStoryText.textContent = "左右滑動樂高可以轉一圈看細節！";
+  legoQuipBubble.classList.add("is-hidden");
+  legoQuizRow.classList.remove("hidden");
+  legoDoneRow.classList.add("hidden");
+  syncLegoWardrobeLabels();
+  hudDynamicStats.innerHTML = `<span class="stat-chip cyan">自由換裝中</span>`;
+  setLayer("lego", "2026.02.13", false);
+  world.flyToLegoIsland();
+  // Drop the hilarious starter outfit right onto the baseplate & pop opening banter!
+  setTimeout(() => {
+    world.setLegoSlotVariant("body", "xmas", false);
+    world.setLegoSlotVariant("head", "shades", false);
+    world.setLegoSlotVariant("prop", "dino", false);
+    showLegoQuip("欸我們怎麼變這樣？！快幫我們換回原本的樣子啦！", {
+      tone: "normal",
+      duration: 5000,
+    });
+  }, 420);
+}
+
+wArrows.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const slot = btn.dataset.slot;
+    const dir = Number(btn.dataset.dir);
+    const list = LEGO_WARDROBE[slot];
+    legoIdx[slot] = (legoIdx[slot] + dir + list.length) % list.length;
+    const item = list[legoIdx[slot]];
+    syncLegoWardrobeLabels();
+    playSfx("drop");
+    world.setLegoSlotVariant(slot, item.key, false);
+    showLegoQuip(item.quip, {
+      tone: "normal",
+      duration: 4500,
+    });
+  });
+});
+
+btnLegoVerify.addEventListener("click", () => {
+  const b = LEGO_WARDROBE.body[legoIdx.body];
+  const h = LEGO_WARDROBE.head[legoIdx.head];
+  const p = LEGO_WARDROBE.prop[legoIdx.prop];
+
+  const wrongSlots = [];
+  if (b.key !== "real") wrongSlots.push("穿搭");
+  if (h.key !== "real") wrongSlots.push("造型");
+  if (p.key !== "real") wrongSlots.push("小物");
+
+  if (wrongSlots.length > 0) {
+    playSfx("bad");
+    shakeScreen();
+    world.shakeLegoCouple();
+    if (wrongSlots.length === 3) {
+      showLegoQuip("哈哈哈全錯！這是哪來的搞笑特務團啦，三個都再調一下！", {
+        tone: "alert",
+        duration: 5000,
+      });
+    } else if (wrongSlots.length === 1 && wrongSlots[0] === "小物") {
+      showLegoQuip(`我們本人超像了！但旁邊的「${p.label}」不是我們那組的配件啦～`, {
+        tone: "alert",
+        duration: 5000,
+      });
+    } else {
+      showLegoQuip(`差一點點！「${wrongSlots.join("、")}」好像跟真實的我們不太一樣喔！`, {
+        tone: "alert",
+        duration: 5000,
+      });
+    }
+    return;
+  }
+
+  // 100% REAL COUPLE LEGO MATCH!
+  world.setLegoSlotVariant("prop", "real", true);
+  world.finishLegoShowcase();
+  world.cleared.lego = true;
+  playSfx("clear");
+  showLegoQuip("叮咚！就是這組——四週年快樂！", {
+    tone: "win",
+    duration: 6000,
+  });
+  legoDock.classList.add("is-dawn");
+  legoStepPill.textContent = "2026.02.13 · 驗收通過";
+  legoStoryText.textContent = "可以繼續左右滑動樂高，轉一圈欣賞完成後的模樣喔！";
+  legoQuizRow.classList.add("hidden");
+  legoDoneRow.classList.remove("hidden");
+  hudDynamicStats.innerHTML = `<span class="stat-chip yellow">還原成功</span>`;
+});
+
+btnLegoToKeepsake.addEventListener("click", () => {
+  playSfx("click");
+  openMemoryShowcase(
+    "lego",
+    "2026.02.13",
+    "四週年紀念日・雙人樂高",
+    "四週年快樂！謝謝你帶我去吃法餐，也一起把這組屬於我們的樂高一塊一塊拼起來。這四年就像拼樂高一樣，沒有說明書，我們一邊摸索、一邊把遇見的每個片段慢慢堆疊，不知不覺，就拼成了現在這麼可愛、也這麼剛好的我們。"
+  );
+});
 
 /* =========================================
    STAGE 2: 3D PMP 10-SECOND FOCUS CATCHER
@@ -1215,29 +1413,33 @@ document.querySelectorAll(".dev-chip").forEach((chip) => {
     const target = chip.dataset.jump;
 
     if (target === "room") {
-      world.cleared = { room: false, pmp: false, august: false, jeju: false, cozy: false };
+      world.cleared = { room: false, lego: false, pmp: false, august: false, jeju: false, cozy: false };
       world.truckX = 0;
       world.truck.position.x = 0;
-    } else if (target === "pmp") {
-      world.cleared = { room: true, pmp: false, august: false, jeju: false, cozy: false };
+    } else if (target === "lego") {
+      world.cleared = { room: true, lego: false, pmp: false, august: false, jeju: false, cozy: false };
       world.truckX = 15.2;
       world.truck.position.x = 15.2;
-    } else if (target === "august") {
-      world.cleared = { room: true, pmp: true, august: false, jeju: false, cozy: false };
+    } else if (target === "pmp") {
+      world.cleared = { room: true, lego: true, pmp: false, august: false, jeju: false, cozy: false };
       world.truckX = 33.4;
       world.truck.position.x = 33.4;
-    } else if (target === "jeju") {
-      world.cleared = { room: true, pmp: true, august: true, jeju: false, cozy: false };
+    } else if (target === "august") {
+      world.cleared = { room: true, lego: true, pmp: true, august: false, jeju: false, cozy: false };
       world.truckX = 51.4;
       world.truck.position.x = 51.4;
-    } else if (target === "cozy") {
-      world.cleared = { room: true, pmp: true, august: true, jeju: true, cozy: false };
+    } else if (target === "jeju") {
+      world.cleared = { room: true, lego: true, pmp: true, august: true, jeju: false, cozy: false };
       world.truckX = 69.4;
       world.truck.position.x = 69.4;
-    } else if (target === "finale") {
-      world.cleared = { room: true, pmp: true, august: true, jeju: true, cozy: true };
+    } else if (target === "cozy") {
+      world.cleared = { room: true, lego: true, pmp: true, august: true, jeju: true, cozy: false };
       world.truckX = 87.4;
       world.truck.position.x = 87.4;
+    } else if (target === "finale") {
+      world.cleared = { room: true, lego: true, pmp: true, august: true, jeju: true, cozy: true };
+      world.truckX = 105.4;
+      world.truck.position.x = 105.4;
     }
 
     updateAlbumCounter(false);
@@ -1376,7 +1578,7 @@ resetBtn.addEventListener("click", () => {
   hudDynamicStats.innerHTML = "";
   world.resetWorld();
   updateAlbumCounter(false);
-  setLayer("title", "START", false);
+  setLayer("title", "出發", false);
 });
 
 window.addEventListener("keydown", (e) => {
