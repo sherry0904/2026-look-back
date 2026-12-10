@@ -2727,8 +2727,11 @@ export class World3D {
     }
   }
 
-  getCozyScreenPos() {
-    const pos = new THREE.Vector3(102 + 1.75, 1.55, -6.8 - 0.35);
+  getCozyScreenPos(zone = "living") {
+    const pos =
+      zone === "office"
+        ? new THREE.Vector3(102 - 2.0, 0.85, -6.8 + 1.35)
+        : new THREE.Vector3(102 + 1.75, 1.55, -6.8 - 0.35);
     pos.project(this.camera);
     return {
       x: (pos.x * 0.5 + 0.5) * this.canvas.clientWidth,

@@ -1380,15 +1380,15 @@ const COZY_MOMENT_DATA = {
 let cozyLitSet = new Set();
 let cozyOvertimeTries = 0;
 
-function spawnCozyPop(text) {
-  const pos = world.getCozyScreenPos();
+function spawnCozyPop(text, { zone = "living", isBad = false } = {}) {
+  const pos = world.getCozyScreenPos(zone);
   const el = document.createElement("div");
-  el.className = "fx-pop good";
-  el.style.left = `${Math.max(90, Math.min(window.innerWidth - 90, pos.x))}px`;
-  el.style.top = `${Math.max(72, Math.min(window.innerHeight - 135, pos.y))}px`;
+  el.className = `fx-pop ${isBad ? "bad" : "good"}`;
+  el.style.left = `${Math.max(84, Math.min(window.innerWidth - 84, pos.x))}px`;
+  el.style.top = `${Math.max(66, Math.min(window.innerHeight - 110, pos.y))}px`;
   el.textContent = text;
   fxPopLayer.appendChild(el);
-  setTimeout(() => el.remove(), 850);
+  setTimeout(() => el.remove(), 1400);
 }
 
 function enterCozyIsland() {
@@ -1444,7 +1444,7 @@ btnCozyOvertime.addEventListener("click", () => {
   cozyZonePill.textContent = st.pill;
   cozyStoryText.textContent = st.story;
   btnCozyOvertime.textContent = st.nextBtn;
-  spawnCozyPop(st.pop);
+  spawnCozyPop(st.pop, { zone: "office", isBad: true });
   if (cozyOvertimeTries >= 3) {
     btnCozyOvertime.disabled = true;
     playSfx("bad");
