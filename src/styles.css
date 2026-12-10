@@ -669,13 +669,12 @@ button,
   background: #f8fafc;
   border: 2px solid #cbd5e1;
   border-radius: 10px;
-  padding: 6px 10px;
+  padding: 9px 12px;
   color: #0f172a;
   cursor: pointer;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 1px;
+  justify-content: center;
   transition: all 0.14s ease;
 }
 
@@ -684,10 +683,7 @@ button,
 .opt-b { border-color: #fda4af; background: #fff1f2; }
 .opt-b:hover { border-color: #e11d48; background: #ffe4e6; transform: translateY(-1px); }
 
-.opt-badge { font-family: "JetBrains Mono", monospace; font-size: 9px; font-weight: 800; color: #0369a1; }
-.opt-badge.pink { color: #be123c; }
-.opt-btn strong { font-size: clamp(12px, 2.1vh, 14px); color: #0f172a; }
-.opt-btn small { font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; color: #64748b; }
+.opt-btn strong { font-size: clamp(13.5px, 2.3vh, 15px); font-weight: 800; color: #0f172a; }
 
 .vs-chip {
   font-family: "Chakra Petch", sans-serif;
@@ -2027,24 +2023,11 @@ button,
     font-size: 14.5px;
   }
   .opt-btn {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: baseline;
-    gap: 1px 6px;
-    padding: 4px 8px;
-    border-radius: 8px;
-  }
-  .opt-badge {
-    font-size: 9.5px;
+    padding: 7px 10px;
+    border-radius: 9px;
   }
   .opt-btn strong {
-    font-size: 11.5px;
-  }
-  .opt-btn small {
-    width: 100%;
-    font-size: 9.5px;
-    line-height: 1.15;
+    font-size: 13.5px;
   }
   .vs-chip {
     font-size: 12px;

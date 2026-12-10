@@ -457,9 +457,7 @@ const roomQuestion = document.getElementById("roomQuestion");
 const roomOptA = document.getElementById("roomOptA");
 const roomOptB = document.getElementById("roomOptB");
 const roomTitleA = document.getElementById("roomTitleA");
-const roomCostA = document.getElementById("roomCostA");
 const roomTitleB = document.getElementById("roomTitleB");
-const roomCostB = document.getElementById("roomCostB");
 const roomFeedback = document.getElementById("roomFeedback");
 const roomDoneBar = document.getElementById("roomDoneBar");
 const btnRoomToKeepsake = document.getElementById("btnRoomToKeepsake");
@@ -471,41 +469,34 @@ const ROOM_ROUNDS = [
     slot: "sofa",
     tag: "1 / 3",
     q: "南港新家的沙發，要挑哪一款？",
-    a: { title: "溫潤奶茶雙人沙發", cost: "荷包 -15% · 實用 +30%", w: 15, h: 30, msg: "奶茶色雙人沙發降落！溫柔又百搭！" },
-    b: { title: "奶油雲朵 L 型大沙發", cost: "荷包 -35% · 舒適 +40%", w: 35, h: 40, msg: "純白澎軟雲朵 L 型沙發定位！荷包在哭但躺起來超舒服！" },
+    a: { title: "溫潤奶茶雙人沙發", msg: "奶茶色雙人沙發降落！溫柔又百搭！" },
+    b: { title: "奶油雲朵 L 型大沙發", msg: "純白澎軟雲朵 L 型沙發定位！躺起來超舒服！" },
   },
   {
     slot: "table",
     tag: "2 / 3",
     q: "吃飯跟一起用電腦的餐桌組怎麼挑？",
-    a: { title: "北歐極簡白餐桌組（含餐椅）", cost: "荷包 -15% · 實用 +30%", w: 15, h: 30, msg: "白色餐桌配成對木椅降落，乾淨明亮！" },
-    b: { title: "溫潤胡桃實木大餐桌組", cost: "荷包 -30% · 溫度 +35%", w: 30, h: 35, msg: "實木大餐桌＋餐椅定位！在家吃飯瞬間像咖啡廳！" },
+    a: { title: "北歐極簡白餐桌組", msg: "白色餐桌配成對木椅降落，乾淨明亮！" },
+    b: { title: "溫潤胡桃實木大餐桌組", msg: "實木大餐桌＋餐椅定位！在家吃飯瞬間像咖啡廳！" },
   },
   {
     slot: "appliance",
     tag: "3 / 3",
-    q: "最後一筆大預算，要投資哪組家電神器？",
-    a: { title: "奶油霧面雙門大冰箱", cost: "荷包 -25% · 生活 +40%", w: 25, h: 40, msg: "雙門大冰箱進駐右後牆，連冰箱磁鐵便條紙都貼好了！" },
-    b: { title: "大螢幕電視櫃 ＋ 掃拖機器人", cost: "荷包 -30% · 解放雙手 +45%", w: 30, h: 45, msg: "看地板！掃拖機器人真的開始自己滿屋子巡邏掃地了！" },
+    q: "最後一件家電，想先搬哪一組進來？",
+    a: { title: "奶油霧面雙門大冰箱", msg: "雙門大冰箱進駐右後牆，連冰箱磁鐵便條紙都貼好了！" },
+    b: { title: "大螢幕電視櫃 ＋ 掃拖機器人", msg: "看地板！掃拖機器人真的開始自己滿屋子巡邏掃地了！" },
   },
 ];
 
 let roomRoundIdx = 0;
-let roomWallet = 100;
-let roomHome = 0;
 let roomLocked = false;
 
 function updateRoomHud() {
-  hudDynamicStats.innerHTML = `
-    <span class="stat-chip pink">荷包 ${roomWallet}%</span>
-    <span class="stat-chip cyan">家園度 ${roomHome}%</span>
-  `;
+  hudDynamicStats.innerHTML = `<span class="stat-chip cyan">佈置 ${Math.min(roomRoundIdx, ROOM_ROUNDS.length)}/${ROOM_ROUNDS.length}</span>`;
 }
 
 function enterNangangRoom() {
   roomRoundIdx = 0;
-  roomWallet = 100;
-  roomHome = 0;
   roomLocked = false;
   world.nangangRoom.clearFurniture();
   dockHeader.classList.remove("hidden");
@@ -524,9 +515,7 @@ function renderRoomRound() {
   roomRoundTag.textContent = r.tag;
   roomQuestion.textContent = r.q;
   roomTitleA.textContent = r.a.title;
-  roomCostA.textContent = r.a.cost;
   roomTitleB.textContent = r.b.title;
-  roomCostB.textContent = r.b.cost;
   roomFeedback.textContent = "點選一邊，馬上把傢俱搬進客廳！";
 }
 
@@ -541,13 +530,11 @@ function chooseRoomOption(variant) {
   playSfx("drop");
   if (variant === "B") shakeScreen();
 
-  roomWallet = Math.max(5, roomWallet - opt.w);
-  roomHome = Math.min(100, roomHome + opt.h);
-  updateRoomHud();
   roomFeedback.textContent = opt.msg;
 
   setTimeout(() => {
     roomRoundIdx += 1;
+    updateRoomHud();
     if (roomRoundIdx >= ROOM_ROUNDS.length) {
       playSfx("clear");
       world.cleared.room = true;
