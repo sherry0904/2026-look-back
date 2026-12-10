@@ -110,25 +110,78 @@ soundBtn.addEventListener("click", () => {
 
 let driveLockUntil = 0;
 
-function bindPad(btn, dir) {
-  const down = (e) => {
-    e.preventDefault();
-    if (performance.now() < driveLockUntil) return;
-    world.driveInput[dir] = true;
-    btn.classList.add("pressed");
-  };
-  const up = () => {
-    world.driveInput[dir] = false;
-    btn.classList.remove("pressed");
-  };
-  btn.addEventListener("pointerdown", down);
-  btn.addEventListener("pointerup", up);
-  btn.addEventListener("pointerleave", up);
-  btn.addEventListener("pointercancel", up);
+// Horizontal Left-Thumb Joystick Slider (slide left/right OR tap left/right side seamlessly!)
+const thumbJoystick = document.getElementById("thumbJoystick");
+const joyKnob = document.getElementById("joyKnob");
+let joyActive = false;
+let joyPointerId = null;
+
+function setJoystickVisual(dxPx) {
+  if (!joyKnob || !thumbJoystick) return;
+  const maxTravel = Math.max(28, (thumbJoystick.clientWidth - joyKnob.offsetWidth) / 2 - 5);
+  const clamped = Math.max(-maxTravel, Math.min(maxTravel, dxPx));
+  joyKnob.style.transform = `translate3d(${clamped}px, 0, 0)`;
+  thumbJoystick.classList.toggle("dir-left", clamped < -10);
+  thumbJoystick.classList.toggle("dir-right", clamped > 10);
 }
 
-bindPad(document.getElementById("padLeft"), "left");
-bindPad(document.getElementById("padRight"), "right");
+function resetJoystick() {
+  joyActive = false;
+  joyPointerId = null;
+  world.driveInput.left = false;
+  world.driveInput.right = false;
+  if (thumbJoystick) {
+    thumbJoystick.classList.remove("active", "dir-left", "dir-right");
+  }
+  if (joyKnob) {
+    joyKnob.style.transform = "translate3d(0px, 0, 0)";
+  }
+}
+
+function updateJoystickFromClientX(clientX) {
+  if (!thumbJoystick) return;
+  if (performance.now() < driveLockUntil) {
+    world.driveInput.left = false;
+    world.driveInput.right = false;
+    setJoystickVisual(0);
+    return;
+  }
+  const rect = thumbJoystick.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const dx = clientX - centerX;
+  setJoystickVisual(dx);
+  world.driveInput.left = dx < -10;
+  world.driveInput.right = dx > 10;
+}
+
+if (thumbJoystick) {
+  thumbJoystick.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    joyActive = true;
+    joyPointerId = e.pointerId;
+    thumbJoystick.classList.add("active");
+    try {
+      thumbJoystick.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore synthetic events
+    }
+    updateJoystickFromClientX(e.clientX);
+  });
+
+  thumbJoystick.addEventListener("pointermove", (e) => {
+    if (!joyActive || (joyPointerId !== null && e.pointerId !== joyPointerId)) return;
+    e.preventDefault();
+    updateJoystickFromClientX(e.clientX);
+  });
+
+  const endJoy = (e) => {
+    if (!joyActive) return;
+    if (joyPointerId !== null && e.pointerId !== undefined && e.pointerId !== joyPointerId) return;
+    resetJoystick();
+  };
+  thumbJoystick.addEventListener("pointerup", endJoy);
+  thumbJoystick.addEventListener("pointercancel", endJoy);
+}
 
 // Smooth drag-to-orbit inside 3D Nangang Room & 360° Turntable Spin inside LEGO Wardrobe!
 let orbiting = false;
@@ -172,10 +225,7 @@ let lastBanterId = "";
 let seenBanterIds = new Set();
 
 function pauseBrieflyForStory() {
-  world.driveInput.left = false;
-  world.driveInput.right = false;
-  document.getElementById("padLeft").classList.remove("pressed");
-  document.getElementById("padRight").classList.remove("pressed");
+  resetJoystick();
   driveLockUntil = performance.now() + 700;
 }
 
@@ -619,11 +669,9 @@ function enterLegoIsland() {
   hudDynamicStats.innerHTML = `<span class="stat-chip cyan">自由換裝中</span>`;
   setLayer("lego", "2026.02.13", false);
   world.flyToLegoIsland();
-  // Drop the hilarious starter outfit right onto the baseplate & pop opening banter!
+  // Starter goofy combo is already standing on the baseplate — bounce & pop opening banter!
   setTimeout(() => {
-    world.setLegoSlotVariant("body", "xmas", false);
-    world.setLegoSlotVariant("head", "shades", false);
-    world.setLegoSlotVariant("prop", "dino", false);
+    world.shakeLegoCouple();
     showLegoQuip("欸我們怎麼變這樣？！快幫我們換回原本的樣子啦！", {
       tone: "normal",
       duration: 5000,
@@ -1650,8 +1698,14 @@ window.addEventListener("keydown", (e) => {
   if (performance.now() < driveLockUntil && (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "a" || e.key === "A" || e.key === "d" || e.key === "D")) {
     return;
   }
-  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") world.driveInput.left = true;
-  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") world.driveInput.right = true;
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+    world.driveInput.left = true;
+    setJoystickVisual(-40);
+  }
+  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+    world.driveInput.right = true;
+    setJoystickVisual(40);
+  }
   if (e.code === "Space" && world.mode === "highway" && currentLandmark) {
     e.preventDefault();
     triggerEnterLandmark();
@@ -1659,6 +1713,12 @@ window.addEventListener("keydown", (e) => {
 });
 
 window.addEventListener("keyup", (e) => {
-  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") world.driveInput.left = false;
-  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") world.driveInput.right = false;
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+    world.driveInput.left = false;
+    setJoystickVisual(world.driveInput.right ? 40 : 0);
+  }
+  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+    world.driveInput.right = false;
+    setJoystickVisual(world.driveInput.left ? -40 : 0);
+  }
 });

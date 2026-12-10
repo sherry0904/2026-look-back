@@ -13,7 +13,7 @@ export const LANDMARKS = [
     prompt: "哇！空蕩蕩的新家到了！捲尺準備好了沒，快進去把家填滿吧！",
     btnText: "拎著捲尺進新家 ➔",
     clearedSpeaker: "A",
-    clearedPrompt: "佈置完真的超溫馨！按住 ▶ 繼續開往二月吧～",
+    clearedPrompt: "佈置完真的超溫馨！往右拉繼續開往二月吧～",
     clearedBtnText: null,
   },
   {
@@ -22,10 +22,10 @@ export const LANDMARKS = [
     date: "2026.02.13",
     title: "四週年雙人樂高",
     speaker: "B",
-    prompt: "四週年快樂！我們那組雙人樂高零件在前面了，下車一起把它拼起來吧！",
-    btnText: "動手拼四週年樂高 ➔",
+    prompt: "欸真的耶！那兩位戴墨鏡穿聖誕毛衣的是誰啦，快下車幫我們換回原本的樣子！",
+    btnText: "進去換回本尊 ➔",
     clearedSpeaker: "A",
-    clearedPrompt: "這組我們兩個的樂高也太可愛了吧！按住 ▶ 繼續出發～",
+    clearedPrompt: "哈哈終於變回我們兩個了！往右拉繼續出發～",
     clearedBtnText: null,
   },
   {
@@ -207,7 +207,7 @@ export class World3D {
     const ocean = new THREE.Mesh(new THREE.PlaneGeometry(430, 220), this.oceanMat);
     ocean.rotation.x = -Math.PI / 2;
     ocean.position.set(66, -3.4, -22);
-    ocean.receiveShadow = true;
+    ocean.receiveShadow = false;
     this.scene.add(ocean);
 
     // Subtle animated white wave streaks on the ocean surface
@@ -1114,9 +1114,12 @@ export class World3D {
       prop: { real: realProps, cake: propCake, dino: propDino },
     };
 
-    Object.values(this.legoSlots).forEach((variants) => {
-      Object.values(variants).forEach((g) => {
-        g.visible = false;
+    Object.entries(this.legoSlots).forEach(([slotName, variants]) => {
+      Object.entries(variants).forEach(([k, g]) => {
+        g.visible =
+          (slotName === "body" && k === "xmas") ||
+          (slotName === "head" && k === "shades") ||
+          (slotName === "prop" && k === "dino");
         this.legoTurntable.add(g);
       });
     });
@@ -1130,10 +1133,13 @@ export class World3D {
     this.legoComplete = false;
     if (this.legoTurntable) this.legoTurntable.rotation.y = 0.12;
     if (this.legoSlots) {
-      Object.values(this.legoSlots).forEach((variants) => {
-        Object.values(variants).forEach((g) => {
+      Object.entries(this.legoSlots).forEach(([slotName, variants]) => {
+        Object.entries(variants).forEach(([k, g]) => {
           gsap.killTweensOf(g.position);
-          g.visible = false;
+          g.visible =
+            (slotName === "body" && k === "xmas") ||
+            (slotName === "head" && k === "shades") ||
+            (slotName === "prop" && k === "dino");
           g.position.set(0, 0, 0);
         });
       });

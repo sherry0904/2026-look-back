@@ -71,7 +71,7 @@
         <button class="title-start-pill" id="btnStart" type="button">
           <span>▶ 繫好安全帶，出發！</span>
         </button>
-        <div class="title-micro-hint">左下角 ◀ ▶ 控制前進（電腦也可用方向鍵 ← →）</div>
+        <div class="title-micro-hint">左下角圓形拉桿左右滑動前進（電腦也可用方向鍵 ← →）</div>
       </div>
     </div>
 
@@ -79,7 +79,7 @@
     <div class="overlay-layer" id="layerHighway">
       <div class="car-speech-bubble speaker-a" id="carBubble">
         <div class="bubble-who" id="bubbleWho">副駕駛座</div>
-        <div class="bubble-msg" id="bubbleMsg">按住左下角 ▶ 踩油門，出發囉！</div>
+        <div class="bubble-msg" id="bubbleMsg">把左下角圓形拉桿往右拉，出發囉！</div>
         <button class="skew-cta small bubble-cta hidden" id="rpgEnterBtn" type="button">
           <span>下車看看 ➔</span>
         </button>
@@ -211,7 +211,7 @@
       <div class="pmp-brief-card" id="pmpBriefCard">
         <div class="eyebrow">2026.02 – 2026.04 · 下班後的書桌生存戰</div>
         <h2>接住藍色「+咖啡 / +刷題」，閃開紅色「✕加班 / ✕瞌睡」！</h2>
-        <p>假日上課、平日還要開讀書會刷題——用左下角 ◀ ▶ 移動發光托盤，撐過這 15 秒！</p>
+        <p>假日上課、平日還要開讀書會刷題——用左下角拉桿左右滑動控制托盤，撐過這 15 秒！</p>
         <button class="skew-cta" id="btnStartPmp" type="button">
           <span>開始挑戰！</span>
         </button>
@@ -269,7 +269,7 @@
       <div class="pmp-brief-card" id="jejuBriefCard">
         <div class="eyebrow">2026.09.12 – 09.17 · 濟州島 9.81 賽道</div>
         <h2>踩上加速帶、超越前車，搶下第 1 名！</h2>
-        <p>用左下角 ◀ ▶ 切換車道：吃成排金幣、踩藍色加速帶渦輪衝刺、閃開三角錐並超越前面的兔兔車與對手！</p>
+        <p>用左下角拉桿左右滑動切換車道：吃成排金幣、踩藍色加速帶渦輪衝刺、閃開三角錐並超越前面的兔兔車與對手！</p>
         <button class="skew-cta" id="btnStartJeju" type="button">
           <span>上賽道準備！</span>
         </button>
@@ -428,14 +428,13 @@
     <div class="hit-flash" id="hitFlash"></div>
     <div class="fx-pop-layer" id="fxPopLayer"></div>
 
-    <!-- Shared Handheld Left-Thumb D-Pad -->
+    <!-- Shared Handheld Left-Thumb Horizontal Joystick Slider -->
     <div class="dpad-cluster hidden" id="dpadCluster">
-      <button class="dpad-btn" id="padLeft" type="button" aria-label="向左">
-        <i data-lucide="chevron-left"></i>
-      </button>
-      <button class="dpad-btn" id="padRight" type="button" aria-label="向右">
-        <i data-lucide="chevron-right"></i>
-      </button>
+      <div class="thumb-joy" id="thumbJoystick" role="slider" aria-label="左右滑動控制方向">
+        <span class="joy-arrow left" aria-hidden="true"><i data-lucide="chevron-left"></i></span>
+        <div class="joy-knob" id="joyKnob"></div>
+        <span class="joy-arrow right" aria-hidden="true"><i data-lucide="chevron-right"></i></span>
+      </div>
     </div>
   </div>
 

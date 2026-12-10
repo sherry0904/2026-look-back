@@ -1711,38 +1711,82 @@ button,
   color: #fff;
 }
 
-/* Shared Handheld D-Pad */
+/* Shared Handheld Horizontal Thumb Joystick Slider */
 .dpad-cluster {
   position: absolute;
-  left: 16px;
-  bottom: 16px;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: 14px;
   z-index: 35;
   display: flex;
-  gap: 10px;
+  align-items: center;
 }
 
-.dpad-btn {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: rgba(11, 16, 33, 0.82);
-  border: 2px solid rgba(0, 240, 255, 0.72);
-  color: var(--cyan);
+.thumb-joy {
+  position: relative;
+  width: 132px;
+  height: 50px;
+  border-radius: 999px;
+  background: rgba(11, 16, 33, 0.72);
+  border: 2px solid rgba(0, 240, 255, 0.52);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 0 12px rgba(0, 240, 255, 0.08);
   display: flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
+  justify-content: space-between;
+  padding: 0 11px;
   touch-action: none;
-  backdrop-filter: blur(8px);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.dpad-btn svg { width: 26px; height: 26px; }
+.thumb-joy.active {
+  cursor: grabbing;
+  border-color: rgba(0, 240, 255, 0.92);
+  box-shadow: 0 8px 26px rgba(0, 240, 255, 0.25), inset 0 0 14px rgba(0, 240, 255, 0.16);
+}
 
-.dpad-btn:active,
-.dpad-btn.pressed {
-  background: var(--cyan);
-  color: #000;
-  transform: scale(0.92);
+.joy-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(148, 163, 184, 0.65);
+  pointer-events: none;
+  transition: color 0.12s ease, transform 0.12s ease;
+}
+
+.joy-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+
+.thumb-joy.dir-left .joy-arrow.left,
+.thumb-joy.dir-right .joy-arrow.right {
+  color: var(--cyan);
+  transform: scale(1.2);
+}
+
+.joy-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  margin-top: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e0f2fe 0%, #38bdf8 55%, #0284c7 100%);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+  transform: translate3d(0px, 0, 0);
+  transition: transform 0.16s cubic-bezier(0.22, 1.4, 0.36, 1), box-shadow 0.14s ease;
+}
+
+.thumb-joy.active .joy-knob {
+  transition: box-shadow 0.14s ease;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.85), inset 0 2px 4px rgba(255, 255, 255, 0.8);
 }
 
 /* DEV Stage Jumper Bar */
@@ -1893,12 +1937,19 @@ button,
     left: 12px;
   }
   .dpad-cluster {
-    left: 12px;
+    left: max(12px, env(safe-area-inset-left));
     bottom: 10px;
   }
-  .dpad-btn {
-    width: 46px;
-    height: 46px;
+  .thumb-joy {
+    width: 120px;
+    height: 44px;
+    padding: 0 9px;
+  }
+  .joy-knob {
+    width: 36px;
+    height: 36px;
+    margin-left: -18px;
+    margin-top: -18px;
   }
   .finale-glass-card {
     max-height: calc(100dvh - 52px);
