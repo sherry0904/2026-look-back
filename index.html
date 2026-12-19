@@ -71,7 +71,6 @@
         <button class="title-start-pill" id="btnStart" type="button">
           <span>▶ 繫好安全帶，出發！</span>
         </button>
-        <div class="title-micro-hint">左下角圓形拉桿左右滑動前進（電腦也可用方向鍵 ← →）</div>
       </div>
     </div>
 
@@ -206,8 +205,21 @@
     <div class="overlay-layer" id="layerPmp">
       <div class="pmp-brief-card" id="pmpBriefCard">
         <div class="eyebrow">2026.02 – 2026.04 · 下班後的書桌生存戰</div>
-        <h2>接住藍色「+咖啡 / +刷題」，閃開紅色「✕加班 / ✕瞌睡」！</h2>
-        <p>假日上課、平日還要開讀書會刷題——用左下角拉桿左右滑動控制托盤，撐過這 15 秒！</p>
+        <h2>接住補給，避開干擾！</h2>
+        <div class="pmp-guide">
+          <div class="pmp-guide-item pmp-guide-good">
+            <span class="pmp-guide-action">接住藍色</span>
+            <strong>＋咖啡　＋刷題</strong>
+          </div>
+          <div class="pmp-guide-item pmp-guide-bad">
+            <span class="pmp-guide-action">避開紅色</span>
+            <strong>✕加班　✕瞌睡</strong>
+          </div>
+        </div>
+        <p class="pmp-brief-description">
+          <span>假日上課，平日下班後讀書、刷題。</span>
+          <span>左右滑動控制托盤，撐過 15 秒！</span>
+        </p>
         <button class="skew-cta" id="btnStartPmp" type="button">
           <span>開始挑戰！</span>
         </button>
@@ -264,8 +276,20 @@
     <div class="overlay-layer" id="layerJeju">
       <div class="pmp-brief-card" id="jejuBriefCard">
         <div class="eyebrow">2026.09.12 – 09.17 · 濟州島 9.81 賽道</div>
-        <h2>踩上加速帶、超越前車，搶下第 1 名！</h2>
-        <p>用左下角拉桿左右滑動切換車道：吃成排金幣、踩藍色加速帶渦輪衝刺、閃開三角錐並超越前面的兔兔車與對手！</p>
+        <h2>衝刺超車，搶下第 1 名！</h2>
+        <div class="pmp-guide">
+          <div class="pmp-guide-item pmp-guide-good">
+            <span class="pmp-guide-action">收集加速</span>
+            <strong>金幣　藍色加速帶</strong>
+          </div>
+          <div class="pmp-guide-item pmp-guide-bad">
+            <span class="pmp-guide-action">閃避超越</span>
+            <strong>三角錐　前車對手</strong>
+          </div>
+        </div>
+        <p class="pmp-brief-description">
+          <span>左右滑動切換車道，一路超車衝向終點！</span>
+        </p>
         <button class="skew-cta" id="btnStartJeju" type="button">
           <span>上賽道準備！</span>
         </button>
@@ -426,6 +450,9 @@
 
     <!-- Shared Handheld Left-Thumb Horizontal Joystick Slider -->
     <div class="dpad-cluster hidden" id="dpadCluster">
+      <div class="joy-hint hidden" id="joyHint" role="status" aria-live="polite">
+        <span class="joy-hint-text">左右滑動圓點控制方向<span class="joy-hint-kbd">（或按 ← →）</span></span>
+      </div>
       <div class="thumb-joy" id="thumbJoystick" role="slider" aria-label="左右滑動控制方向">
         <span class="joy-arrow left" aria-hidden="true"><i data-lucide="chevron-left"></i></span>
         <div class="joy-knob" id="joyKnob"></div>

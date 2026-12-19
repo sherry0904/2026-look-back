@@ -739,6 +739,68 @@ button,
 .pmp-brief-card h2 { font-size: clamp(16px, 2.8vh, 20px); }
 .pmp-brief-card p { font-size: 13px; color: #94a3b8; }
 
+.pmp-brief-card {
+  width: min(480px, 100%);
+  max-height: calc(100dvh - 46px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.pmp-brief-card > * {
+  flex-shrink: 0;
+}
+
+#layerPmp,
+#layerJeju {
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
+}
+
+.pmp-guide {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.pmp-guide-item {
+  flex: 1 1 160px;
+  padding: 8px 12px;
+  border: 1px solid;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.pmp-guide-good {
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.4);
+  background: rgba(14, 165, 233, 0.1);
+}
+
+.pmp-guide-bad {
+  color: #fda4af;
+  border-color: rgba(251, 113, 133, 0.4);
+  background: rgba(244, 63, 94, 0.1);
+}
+
+.pmp-guide-action {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pmp-brief-description {
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.pmp-brief-description span {
+  display: block;
+}
+
 .pmp-countdown {
   position: absolute;
   top: 50%;
@@ -1785,6 +1847,75 @@ button,
   box-shadow: 0 0 18px rgba(0, 240, 255, 0.85), inset 0 2px 4px rgba(255, 255, 255, 0.8);
 }
 
+/* Contextual Onboarding Coachmark above Joystick */
+.joy-hint {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 12px);
+  white-space: nowrap;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(11, 16, 33, 0.88);
+  border: 1.5px solid rgba(0, 240, 255, 0.7);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 14px rgba(0, 240, 255, 0.2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  animation: joyHintFloat 1.8s ease-in-out infinite;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.joy-hint::after {
+  content: "";
+  position: absolute;
+  left: 56px;
+  top: 100%;
+  border-width: 6px 6px 0 6px;
+  border-style: solid;
+  border-color: rgba(0, 240, 255, 0.85) transparent transparent transparent;
+}
+
+.joy-hint-kbd {
+  display: none;
+  color: var(--cyan);
+  margin-left: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .joy-hint-kbd {
+    display: inline;
+  }
+}
+
+.joy-hint.dismissing {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.thumb-joy.is-onboarding {
+  border-color: rgba(0, 240, 255, 0.9);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.32);
+}
+
+.thumb-joy.is-onboarding .joy-knob {
+  animation: joyKnobNudge 1.8s ease-in-out infinite;
+}
+
+@keyframes joyHintFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes joyKnobNudge {
+  0%, 100% { transform: translate3d(0px, 0, 0); }
+  45% { transform: translate3d(18px, 0, 0); }
+  70% { transform: translate3d(-8px, 0, 0); }
+}
+
 /* DEV Stage Jumper Bar */
 .dev-toggle-btn {
   border-color: rgba(255, 230, 0, 0.5);
@@ -1962,6 +2093,39 @@ button,
   .top-hud {
     padding: 5px max(10px, env(safe-area-inset-right)) 5px max(10px, env(safe-area-inset-left));
     gap: 5px;
+  }
+
+  @media screen and (max-height: 300px) {
+    .pmp-brief-card {
+      padding: 8px 14px;
+      gap: 5px;
+    }
+
+    .pmp-brief-card .eyebrow {
+      padding: 2px 8px;
+      font-size: 10px;
+    }
+
+    .pmp-brief-card h2 {
+      font-size: 16px;
+    }
+
+    .pmp-guide-item {
+      padding: 4px 8px;
+    }
+
+    .pmp-guide-action {
+      margin-bottom: 0;
+    }
+
+    .pmp-brief-card .pmp-brief-description {
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .pmp-brief-card .skew-cta {
+      padding: 7px 24px;
+    }
   }
   .hud-left,
   .hud-center,

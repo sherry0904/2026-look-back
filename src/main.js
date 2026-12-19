@@ -113,8 +113,25 @@ let driveLockUntil = 0;
 // Horizontal Left-Thumb Joystick Slider (slide left/right OR tap left/right side seamlessly!)
 const thumbJoystick = document.getElementById("thumbJoystick");
 const joyKnob = document.getElementById("joyKnob");
+const joyHint = document.getElementById("joyHint");
 let joyActive = false;
 let joyPointerId = null;
+let hasLearnedJoystick = false;
+
+function showJoyHintIfNeeded() {
+  if (hasLearnedJoystick || !joyHint || !thumbJoystick) return;
+  joyHint.classList.remove("hidden", "dismissing");
+  thumbJoystick.classList.add("is-onboarding");
+}
+
+function dismissJoyHint() {
+  if (hasLearnedJoystick) return;
+  hasLearnedJoystick = true;
+  if (thumbJoystick) thumbJoystick.classList.remove("is-onboarding");
+  if (!joyHint || joyHint.classList.contains("hidden")) return;
+  joyHint.classList.add("dismissing");
+  setTimeout(() => joyHint.classList.add("hidden"), 250);
+}
 
 function setJoystickVisual(dxPx) {
   if (!joyKnob || !thumbJoystick) return;
@@ -157,6 +174,7 @@ function updateJoystickFromClientX(clientX) {
 if (thumbJoystick) {
   thumbJoystick.addEventListener("pointerdown", (e) => {
     e.preventDefault();
+    dismissJoyHint();
     joyActive = true;
     joyPointerId = e.pointerId;
     thumbJoystick.classList.add("active");
@@ -239,7 +257,7 @@ const ROAD_BANTER = [
   { id: "near-pmp", min: 40.8, max: 44.4, speaker: "b", text: "醒醒！你忘記二月底報名什麼了嗎？假日學生開學囉！" },
   { id: "sunset", min: 52.0, max: 56.5, speaker: "b", text: "對了，八月底提前幫我慶生那晚⋯⋯這輩子應該都忘不掉吧？" },
   { id: "near-august", min: 59.0, max: 62.6, speaker: "a", text: "嗚嗚，本來想提前幫你過九月生日，結果變急診室兩日遊⋯⋯" },
-  { id: "after-august", min: 70.0, max: 74.2, speaker: "b", text: "熬過八月大病，九月直接飛濟州島！這趟你可是專屬司機喔～" },
+  { id: "after-august", min: 70.0, max: 74.2, speaker: "b", text: "鼻子好不容易重獲新生，九月直接飛濟州島！這趟你可是專屬司機喔～" },
   { id: "near-jeju", min: 77.0, max: 80.6, speaker: "a", text: "欸我第一次在國外開車，後面還坐妳兩個妹妹，手心已經在冒汗了⋯⋯" },
   { id: "after-jeju", min: 88.0, max: 92.2, speaker: "b", text: "在濟州島看海兜風好放鬆喔，完全不想回台北面對星期一⋯⋯" },
   { id: "near-cozy", min: 94.8, max: 98.5, speaker: "a", text: "結果一回來我就一路加班到年底⋯⋯欸，前面亮暖燈的是我們家嗎？" },
@@ -299,6 +317,7 @@ document.getElementById("btnStart").addEventListener("click", () => {
   setLayer("highway", "環海公路", false);
   world.playOpeningCutscene(() => {
     dpadCluster.classList.remove("hidden");
+    showJoyHintIfNeeded();
   });
 });
 
@@ -402,7 +421,7 @@ const PHOTO_CONFIG = {
   lego: { src: "./photos/lego.jpg", position: "center 35%" },
   pmp: { src: "./photos/pmp.jpg", position: "center 35%" },
   august: { src: "./photos/august.jpg", position: "center 35%" },
-  jeju: { src: "./photos/jeju.jpg", position: "center 35%" },
+  jeju: { src: "./photos/jeju.jpg", position: "center 61%" },
   cozy: { src: "./photos/cozy.jpg", position: "center 35%" },
   finale: { src: "./photos/finale.jpg", position: "center 35%" },
 };
@@ -790,7 +809,7 @@ function enterPmpDesk() {
   pmpBriefCard.classList.remove("hidden");
   pmpCountdown.classList.add("hidden");
   pmpResultCard.classList.add("hidden");
-  updatePmpHud(15.0, 0);
+  hudDynamicStats.innerHTML = "";
   setLayer("pmp", "2026.02 – 04", true);
   world.flyToPmpDesk();
 }
@@ -823,6 +842,7 @@ btnStartPmp.addEventListener("click", () => {
   startBgm("pmp");
   playSfx("click");
   pmpBriefCard.classList.add("hidden");
+  updatePmpHud(15.0, 0);
   world.startPmpGame({
     onUpdate: (t, s) => updatePmpHud(t, s),
     onHit: (isGood, label, delta) => {
@@ -1258,7 +1278,7 @@ function enterJejuRace() {
   jejuBriefCard.classList.remove("hidden");
   jejuCountdown.classList.add("hidden");
   jejuResultCard.classList.add("hidden");
-  updateJejuHud(18.0, 0, 4);
+  hudDynamicStats.innerHTML = "";
   setLayer("jeju", "2026.09", true);
   world.flyToJejuRace();
 }
@@ -1267,6 +1287,7 @@ btnStartJeju.addEventListener("click", () => {
   clearJejuStartTimers();
   playSfx("click");
   jejuBriefCard.classList.add("hidden");
+  updateJejuHud(18.0, 0, 4);
   world.prepJejuStartingGrid();
 
   // Real Mario-Kart 3 -> 2 -> 1 -> GO! countdown sequence!
@@ -1671,6 +1692,9 @@ resetBtn.addEventListener("click", () => {
   cancelAnimationFrame(augTrackAnimId);
   cancelAnimationFrame(augHoldAnimId);
   missionStamped = false;
+  hasLearnedJoystick = false;
+  if (joyHint) joyHint.classList.add("hidden");
+  if (thumbJoystick) thumbJoystick.classList.remove("is-onboarding");
   currentLandmark = null;
   lastBanterId = "";
   seenBanterIds.clear();
@@ -1686,10 +1710,12 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+    dismissJoyHint();
     world.driveInput.left = true;
     setJoystickVisual(-40);
   }
   if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+    dismissJoyHint();
     world.driveInput.right = true;
     setJoystickVisual(40);
   }
