@@ -527,14 +527,21 @@ button,
   position: relative;
   overflow: hidden;
   min-height: clamp(190px, 46vh, 270px);
-  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  background: linear-gradient(110deg, #f3ede4 25%, #ebe3d6 50%, #f3ede4 75%);
+  background-size: 200% 100%;
+  animation: photoShimmer 1.6s ease-in-out infinite;
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #e2e8f0;
+  color: #94a3b8;
   padding: 14px;
   text-align: center;
+}
+
+@keyframes photoShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
 }
 
 .keepsake-photo-placeholder {
@@ -545,6 +552,13 @@ button,
   gap: 8px;
 }
 
+.photo-loading-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9a8c7a;
+  letter-spacing: 0.08em;
+}
+
 .keepsake-photo-img {
   position: absolute;
   inset: 0;
@@ -552,10 +566,13 @@ button,
   height: 100%;
   object-fit: cover;
   object-position: center 35%;
+  opacity: 0;
+  transition: opacity 0.35s ease;
 }
 
-.keepsake-photo-area svg { width: 36px; height: 36px; color: var(--cyan); }
-.keepsake-photo-area span { font-size: 12px; color: #cbd5e1; }
+.keepsake-photo-img.loaded {
+  opacity: 1;
+}
 
 .keepsake-content-col {
   display: flex;
@@ -563,6 +580,7 @@ button,
   justify-content: space-between;
   gap: 10px;
   padding: 4px 4px 2px 0;
+  min-height: 0;
 }
 
 .keepsake-meta {
@@ -596,12 +614,16 @@ button,
 }
 
 .keepsake-quote {
-  font-size: clamp(13px, 2.3vh, 15px);
+  font-size: clamp(14.5px, 2.5vh, 16.5px);
   line-height: 1.72;
   color: #334155;
   border-top: 1.5px dashed #cbd5e1;
   padding-top: 10px;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .keepsake-btn {
@@ -2072,7 +2094,7 @@ button,
   }
   .keepsake-title { font-size: 17px; }
   .keepsake-quote {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.6;
     padding-top: 8px;
   }
@@ -2290,8 +2312,8 @@ button,
     min-height: 150px;
   }
   .keepsake-quote {
-    font-size: 12px;
-    line-height: 1.5;
+    font-size: 13px;
+    line-height: 1.52;
     padding-top: 6px;
   }
   .sealed-envelope {

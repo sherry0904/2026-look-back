@@ -426,21 +426,48 @@ const PHOTO_CONFIG = {
   finale: { src: "./photos/finale.jpg", position: "center 35%" },
 };
 
+const preloadedPhotos = new Map();
+
+function preloadAllPhotos() {
+  Object.entries(PHOTO_CONFIG).forEach(([key, cfg]) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = cfg.src;
+    preloadedPhotos.set(key, img);
+  });
+}
+
+// Quietly warm browser cache after initial 3D scene settles so Polaroids open instantly
+setTimeout(preloadAllPhotos, 600);
+
 function applyPhotoSlot(imgEl, placeholderEl, key) {
   const cfg = PHOTO_CONFIG[key];
   if (!cfg || !imgEl || !placeholderEl) return;
-  imgEl.classList.add("hidden");
-  placeholderEl.classList.remove("hidden");
-  imgEl.style.objectPosition = cfg.position || "center 35%";
-  imgEl.onload = () => {
+
+  const showLoaded = () => {
     imgEl.classList.remove("hidden");
+    requestAnimationFrame(() => imgEl.classList.add("loaded"));
     placeholderEl.classList.add("hidden");
   };
+
+  imgEl.style.objectPosition = cfg.position || "center 35%";
+  imgEl.onload = showLoaded;
   imgEl.onerror = () => {
+    imgEl.classList.remove("loaded");
     imgEl.classList.add("hidden");
     placeholderEl.classList.remove("hidden");
   };
-  imgEl.src = cfg.src;
+
+  if (imgEl.getAttribute("src") !== cfg.src) {
+    imgEl.classList.remove("loaded");
+    imgEl.classList.add("hidden");
+    placeholderEl.classList.remove("hidden");
+    imgEl.src = cfg.src;
+  }
+
+  if (imgEl.complete && imgEl.naturalWidth > 0) {
+    showLoaded();
+  }
 }
 
 // Preload 2027 finale circular couple portrait if present
@@ -875,8 +902,7 @@ btnPmpToKeepsake.addEventListener("click", () => {
     "pmp",
     "2026.02 – 2026.04",
     "PMP 假日學生與書桌",
-    "2 月底報名、3 月初到 4 月底假日當學生，平日下班還得開讀書會與刷題。雖然最後一哩路還在進行中，但看著你不斷嘗試、學習與充實自己，這份努力本身就已經超值得驕傲！",
-    lastPmpSummary
+    "2 月底報名、3 月初到 4 月底假日當學生，平日下班還得開讀書會與刷題。雖然最後一哩路還在進行中，但看著你不斷嘗試、學習與充實自己，這份努力本身就已經超值得驕傲！"
   );
 });
 
@@ -1352,8 +1378,7 @@ btnJejuToKeepsake.addEventListener("click", () => {
     "jeju",
     "2026.09.12 – 09.17",
     "濟州島海風自駕",
-    "我們第二次一起出國，也是你第一次在國外自駕。六天都是最幸運的好天氣，藍天、海風，還有怎麼玩都很自在的節奏。謝謝你載著我跟妹妹們玩得這麼盡興，我也偷偷期待，下一次只有我們兩個人出國旅行的那天。",
-    lastJejuSummary
+    "我們第二次一起出國，也是你第一次在國外自駕。六天都是最幸運的好天氣，藍天、海風，還有怎麼玩都很自在的節奏。謝謝你載著我跟妹妹們玩得這麼盡興，我也偷偷期待，下一次只有我們兩個人出國旅行的那天。"
   );
 });
 

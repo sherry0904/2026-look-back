@@ -13,7 +13,7 @@ export const LANDMARKS = [
     prompt: "哇！空蕩蕩的新家到了！捲尺準備好了沒，快進去把家填滿吧！",
     btnText: "拎著捲尺進新家 ➔",
     clearedSpeaker: "A",
-    clearedPrompt: "佈置完真的超溫馨！往右拉繼續開往二月吧～",
+    clearedPrompt: "佈置完真的超溫馨！走吧，我們繼續開往二月～",
     clearedBtnText: null,
   },
   {
@@ -25,7 +25,7 @@ export const LANDMARKS = [
     prompt: "欸真的耶！那兩位戴墨鏡穿聖誕毛衣的是誰啦，快下車幫我們換回原本的樣子！",
     btnText: "進去換回本尊 ➔",
     clearedSpeaker: "A",
-    clearedPrompt: "哈哈終於變回我們兩個了！往右拉繼續出發～",
+    clearedPrompt: "哈哈終於變回我們兩個了！下一站出發囉～",
     clearedBtnText: null,
   },
   {
@@ -37,7 +37,7 @@ export const LANDMARKS = [
     prompt: "嗚哇，讀書會跟題庫全砸過來了！先灌一杯咖啡再上！",
     btnText: "坐上書桌迎戰 ➔",
     clearedSpeaker: "B",
-    clearedPrompt: "那兩個月真的辛苦了！按住 ▶ 繼續往八月開吧～",
+    clearedPrompt: "那兩個月真的辛苦了！繼續往前開往八月吧～",
     clearedBtnText: null,
   },
   {
@@ -49,7 +49,7 @@ export const LANDMARKS = [
     prompt: "那幾晚看你那麼不舒服真的超心疼，還好我們一起撐過來了。",
     btnText: "進入八月守護夜 ➔",
     clearedSpeaker: "A",
-    clearedPrompt: "平安健康真的最重要！康復後馬上飛去濟州島兜風吧，按住 ▶ 出發～",
+    clearedPrompt: "平安健康真的最重要！康復後我們飛去濟州島兜風吧～",
     clearedBtnText: null,
   },
   {
@@ -61,7 +61,7 @@ export const LANDMARKS = [
     prompt: "安啦！妹妹們都很乖跟著走～前面就是 9.81 賽道，踩油門出發囉！",
     btnText: "進濟州島開跑 ➔",
     clearedSpeaker: "A",
-    clearedPrompt: "濟州島真的超好玩！按住 ▶ 繼續往秋冬開吧～",
+    clearedPrompt: "濟州島真的超好玩！載著滿滿回憶，繼續往秋冬前進吧～",
     clearedBtnText: null,
   },
   {
@@ -73,7 +73,7 @@ export const LANDMARKS = [
     prompt: "快到年底了，進來看看我們平常下班後的客廳吧！",
     btnText: "走進我們的客廳 ➔",
     clearedSpeaker: "A",
-    clearedPrompt: "2027 行事曆一定幫你留好位子！按住 ▶ 開往 2027 終點站吧～",
+    clearedPrompt: "2027 行事曆一定幫你留好位子！最後一段路，開往 2027 終點站吧～",
     clearedBtnText: null,
   },
   {
@@ -632,10 +632,11 @@ export class World3D {
     railBack.position.set(0, 0.08, -0.32);
     this.pmpPaddle.add(railBack);
 
-    // Subtle "◀ 移動接住 ▶" guide sprite attached to catcher
+    // Subtle "◀ 移動接住 ▶" guide sprite attached to catcher (shown only once game starts)
     this.pmpGuideSprite = this.makeTokenLabelSprite("◀ 移動接住 ▶", true);
     this.pmpGuideSprite.position.set(0, -0.42, 0.35);
     this.pmpGuideSprite.scale.set(1.5, 0.48, 1);
+    this.pmpGuideSprite.visible = false;
     this.pmpPaddle.add(this.pmpGuideSprite);
 
     this.pmpGroup.add(this.pmpPaddle);
@@ -2977,6 +2978,7 @@ export class World3D {
 
   flyToPmpDesk() {
     this.mode = "pmp";
+    if (this.pmpGuideSprite) this.pmpGuideSprite.visible = false;
     gsap.to(this.camera.position, {
       x: 48,
       y: 4.9,
@@ -3126,6 +3128,7 @@ export class World3D {
 
   stopPmpGame() {
     this.pmpActive = false;
+    if (this.pmpGuideSprite) this.pmpGuideSprite.visible = false;
     this.clearPmpOrbs();
   }
 
