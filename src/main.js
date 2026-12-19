@@ -11,7 +11,7 @@ import {
   Heart,
 } from "lucide";
 import { World3D } from "./world3d.js";
-import { playSfx, toggleSfx, startBgm, setBgmMood } from "./audio.js";
+import { playSfx, toggleSfx, startBgm, setBgmMood, stopBgm } from "./audio.js";
 
 // Render only the Lucide SVG icons used in the app
 createIcons({
@@ -855,6 +855,7 @@ btnStartPmp.addEventListener("click", () => {
     },
     onFinish: (finalScore) => {
       playSfx("clear");
+      setBgmMood("roadtrip");
       pmpCountdown.classList.add("hidden");
       const rank = getPmpRank(finalScore);
       lastPmpSummary = `本次戰績：${finalScore} 分 ・ ${rank}`;
@@ -911,7 +912,7 @@ const AUGUST_BEATS = [
     id: "home-bleed",
     zonePill: "01:00 AM · 家裡突發",
     tone: "alert",
-    bgm: "urgent",
+    bgm: "sad",
     scene: "home-bleed",
     popAnchor: "sofa",
     caption: "才剛提前慶生完，鼻子卻突然大量滲血止不住！不能躺平只能坐著⋯⋯",
@@ -922,7 +923,7 @@ const AUGUST_BEATS = [
     id: "er-second",
     zonePill: "隔晚 23:30 · 醫院急診",
     tone: "alert",
-    bgm: "urgent",
+    bgm: "sad",
     scene: "er-upright",
     popAnchor: "bed",
     caption: "結果隔天回家晚上又復發二度急診！床頭升到最高坐躺，重塞止血條又腫又昏沉⋯⋯",
@@ -933,7 +934,7 @@ const AUGUST_BEATS = [
     id: "er-vigil",
     zonePill: "04:00 AM · 醫院急診",
     tone: "er",
-    bgm: "night",
+    bgm: "sad",
     scene: null,
     popAnchor: "chair",
     caption: "無法用鼻子呼吸、連吃東西都好難受⋯⋯凌晨四點的急診室好安靜。",
@@ -944,7 +945,7 @@ const AUGUST_BEATS = [
     id: "home-dawn",
     zonePill: "06:00 AM · 回到家裡",
     tone: "dawn",
-    bgm: "night",
+    bgm: "sad",
     scene: "home-sofa-dawn",
     popAnchor: "sofa",
     isHold: true,
@@ -1163,7 +1164,6 @@ function startAugustDawnHold(e) {
       world.bounceAugustObject("sofa");
       world.spawnAugustBurst({ x: -1.82, y: 1.4, z: 0.9 }, [0xffe66d, 0xffd166, 0xffb703, 0xffffff], 24);
       world.cleared.august = true;
-      startBgm("finale");
       playSfx("clear");
       spawnAugustPop("sofa", "早安，終於天亮了！", true);
       augZonePill.textContent = "07:00 AM · 清晨日出";
@@ -1322,6 +1322,7 @@ btnStartJeju.addEventListener("click", () => {
           },
           onFinish: (finalRank, finalCoins) => {
             playSfx("clear");
+            setBgmMood("roadtrip");
             jejuCountdown.classList.add("hidden");
             const title = getJejuTitle(finalRank);
             const place = formatPlace(finalRank);
@@ -1687,6 +1688,7 @@ document.getElementById("btnBackToHighway").addEventListener("click", () => {
 
 resetBtn.addEventListener("click", () => {
   playSfx("click");
+  stopBgm();
   clearJejuStartTimers();
   cancelAnimationFrame(holdAnimId);
   cancelAnimationFrame(augTrackAnimId);

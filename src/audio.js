@@ -1,13 +1,26 @@
-// Audible, crisp retro-modern handheld SFX + Cozy Nintendo-style Procedural BGM via Web Audio API
+// Crisp Web Audio SFX + Smooth Crossfading MP3 BGM (via GainNode so iOS & desktop both fade cleanly)
 let sfxEnabled = true;
 let audioCtx = null;
 let masterBus = null;
 
-// BGM Scheduler State
-let bgmTimer = null;
-let bgmMood = "roadtrip"; // 'roadtrip' | 'pmp' | 'urgent' | 'night' | 'jeju' | 'finale'
-let bgmStep = 0;
+// BGM Track Config (mood -> MP3 file & balanced target gain)
+const BGM_TRACKS = {
+  roadtrip: { src: "./audio/roadtrip.mp3", vol: 0.24 },
+  game: { src: "./audio/game.mp3", vol: 0.24 },
+  pmp: { src: "./audio/game.mp3", vol: 0.24 },
+  jeju: { src: "./audio/game.mp3", vol: 0.24 },
+  night: { src: "./audio/night.mp3", vol: 0.26 },
+  sad: { src: "./audio/sad.mp3", vol: 0.28 },
+  urgent: { src: "./audio/sad.mp3", vol: 0.28 },
+  memory: { src: "./audio/memory.mp3", vol: 0.28 },
+  finale: { src: "./audio/memory.mp3", vol: 0.28 },
+};
+
+const trackPlayers = new Map(); // src -> { audio, gainNode, pauseTimer }
+let activeSrc = null;
+let activeMood = "roadtrip";
 let bgmStarted = false;
+let pendingStartTimer = null;
 
 function getAudioCtx() {
   if (!audioCtx) {
@@ -33,177 +46,150 @@ function getAudioOut(ctx) {
   return masterBus || ctx.destination;
 }
 
-// Cozy musical patterns (frequencies in Hz, 0 = rest)
-const BGM_TRACKS = {
-  // Breezy, cute coastal road-trip marimba + warm bass (C major / G / Am / F)
-  roadtrip: {
-    stepMs: 265,
-    melody: [
-      523.25, 0, 659.25, 783.99, 659.25, 0, 587.33, 523.25,
-      440.0, 0, 523.25, 659.25, 587.33, 0, 523.25, 0,
-      349.23, 0, 440.0, 523.25, 659.25, 0, 587.33, 523.25,
-      587.33, 659.25, 783.99, 0, 659.25, 0, 523.25, 0,
-    ],
-    bass: [
-      130.81, 0, 0, 0, 196.0, 0, 0, 0,
-      220.0, 0, 0, 0, 164.81, 0, 0, 0,
-      174.61, 0, 0, 0, 130.81, 0, 0, 0,
-      196.0, 0, 0, 0, 196.0, 0, 130.81, 0,
-    ],
-    wave: "triangle",
-    vol: 0.125,
-  },
-  // Upbeat energetic 15s PMP focus arcade beat
-  pmp: {
-    stepMs: 195,
-    melody: [
-      523.25, 659.25, 783.99, 659.25, 880.0, 0, 783.99, 659.25,
-      587.33, 698.46, 880.0, 698.46, 783.99, 0, 659.25, 0,
-    ],
-    bass: [
-      130.81, 0, 130.81, 0, 174.61, 0, 196.0, 0,
-      146.83, 0, 146.83, 0, 196.0, 0, 196.0, 0,
-    ],
-    wave: "square",
-    vol: 0.082,
-  },
-  // Tense ER heartbeat & minor pulse for sudden midnight emergency
-  urgent: {
-    stepMs: 240,
-    melody: [
-      329.63, 0, 392.0, 0, 440.0, 0, 392.0, 329.63,
-      293.66, 0, 349.23, 0, 392.0, 0, 329.63, 0,
-    ],
-    bass: [
-      110.0, 110.0, 0, 0, 110.0, 110.0, 0, 0,
-      98.0, 98.0, 0, 0, 110.0, 0, 130.81, 0,
-    ],
-    wave: "triangle",
-    vol: 0.105,
-    warmPad: false,
-  },
-  // Warm, tender Rhodes-style lullaby for quiet overnight companionship
-  night: {
-    stepMs: 360,
-    melody: [
-      523.25, 0, 659.25, 587.33, 523.25, 0, 440.0, 0,
-      392.0, 0, 493.88, 523.25, 587.33, 0, 493.88, 0,
-      440.0, 0, 523.25, 659.25, 587.33, 0, 523.25, 440.0,
-      392.0, 0, 440.0, 0, 523.25, 0, 0, 0,
-    ],
-    bass: [
-      174.61, 0, 0, 0, 261.63, 0, 0, 0,
-      196.0, 0, 0, 0, 246.94, 0, 0, 0,
-      220.0, 0, 0, 0, 261.63, 0, 0, 0,
-      196.0, 0, 0, 0, 130.81, 0, 0, 0,
-    ],
-    wave: "sine",
-    vol: 0.115,
-    warmPad: true,
-  },
-  // Breezy, exhilarating Mario-Kart-style sunny coastal racing beat for 2026.09 Jeju 9.81 Park!
-  jeju: {
-    stepMs: 175,
-    melody: [
-      659.25, 0, 783.99, 880.0, 1046.5, 0, 880.0, 783.99,
-      698.46, 0, 880.0, 783.99, 659.25, 0, 587.33, 0,
-      523.25, 659.25, 783.99, 0, 880.0, 987.77, 1046.5, 0,
-      987.77, 880.0, 783.99, 659.25, 783.99, 0, 0, 0,
-    ],
-    bass: [
-      130.81, 0, 196.0, 0, 130.81, 0, 196.0, 0,
-      174.61, 0, 130.81, 0, 196.0, 0, 196.0, 0,
-      130.81, 0, 196.0, 0, 174.61, 0, 220.0, 0,
-      196.0, 0, 196.0, 0, 130.81, 0, 0, 0,
-    ],
-    wave: "triangle",
-    vol: 0.125,
-    warmPad: false,
-  },
-  // Dreamy warm music-box chime for 2027 starry finale
-  finale: {
-    stepMs: 360,
-    melody: [
-      523.25, 659.25, 783.99, 1046.5, 987.77, 0, 783.99, 0,
-      440.0, 523.25, 659.25, 880.0, 783.99, 0, 659.25, 0,
-      349.23, 440.0, 523.25, 659.25, 587.33, 0, 523.25, 0,
-      392.0, 493.88, 587.33, 783.99, 1046.5, 0, 0, 0,
-    ],
-    bass: [
-      130.81, 0, 0, 0, 0, 0, 0, 0,
-      220.0, 0, 0, 0, 0, 0, 0, 0,
-      174.61, 0, 0, 0, 0, 0, 0, 0,
-      196.0, 0, 0, 0, 130.81, 0, 0, 0,
-    ],
-    wave: "sine",
-    vol: 0.135,
-    warmPad: true,
-  },
-};
+function getOrCreatePlayer(src) {
+  let player = trackPlayers.get(src);
+  if (player) return player;
 
-function playBgmNote(ctx, freq, wave, vol, dur, warmPad = false) {
-  if (!freq) return;
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = wave;
-  osc.frequency.setValueAtTime(freq, now);
-  osc.connect(gain);
-  gain.connect(getAudioOut(ctx));
-  gain.gain.setValueAtTime(0.001, now);
-  gain.gain.linearRampToValueAtTime(vol, now + (warmPad ? 0.04 : 0.018));
-  gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * (warmPad ? 1.85 : 1.0));
-  osc.start(now);
-  osc.stop(now + dur * (warmPad ? 1.9 : 1.05));
+  const audio = new Audio(src);
+  audio.loop = true;
+  audio.preload = "none";
+  audio.playsInline = true;
 
-  if (warmPad) {
-    // Soft octave/fifth shimmer harmonic so night & finale sound like a warm music box / electric piano
-    const overtone = ctx.createOscillator();
-    const oGain = ctx.createGain();
-    overtone.type = "triangle";
-    overtone.frequency.setValueAtTime(freq * 2, now);
-    overtone.connect(oGain);
-    oGain.connect(getAudioOut(ctx));
-    oGain.gain.setValueAtTime(0.0005, now);
-    oGain.gain.linearRampToValueAtTime(vol * 0.28, now + 0.05);
-    oGain.gain.exponentialRampToValueAtTime(0.0005, now + dur * 1.4);
-    overtone.start(now);
-    overtone.stop(now + dur * 1.45);
+  let gainNode = null;
+  const ctx = getAudioCtx();
+  if (ctx) {
+    try {
+      const source = ctx.createMediaElementSource(audio);
+      gainNode = ctx.createGain();
+      gainNode.gain.setValueAtTime(0.0001, ctx.currentTime);
+      source.connect(gainNode);
+      gainNode.connect(ctx.destination);
+    } catch {
+      gainNode = null;
+    }
+  }
+
+  player = { audio, gainNode, pauseTimer: null };
+  trackPlayers.set(src, player);
+  return player;
+}
+
+function fadePlayerTo(player, targetVol, fadeSec, pauseWhenSilent = false) {
+  if (player.pauseTimer) {
+    clearTimeout(player.pauseTimer);
+    player.pauseTimer = null;
+  }
+
+  const ctx = getAudioCtx();
+  if (player.gainNode && ctx) {
+    const now = ctx.currentTime;
+    const g = player.gainNode.gain;
+    const startVal = Math.max(0.0001, g.value);
+    const endVal = Math.max(0.0001, targetVol);
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(startVal, now);
+    // Exponential ramp matches human logarithmic hearing so fades sound smooth instead of abrupt
+    g.exponentialRampToValueAtTime(endVal, now + Math.max(0.05, fadeSec));
+  } else {
+    player.audio.volume = Math.max(0, Math.min(1, targetVol));
+  }
+
+  if (pauseWhenSilent) {
+    player.pauseTimer = setTimeout(() => {
+      player.audio.pause();
+      player.pauseTimer = null;
+    }, Math.ceil(fadeSec * 1000) + 60);
   }
 }
 
-function scheduleBgmLoop() {
-  if (bgmTimer) clearInterval(bgmTimer);
-  const track = BGM_TRACKS[bgmMood] || BGM_TRACKS.roadtrip;
+function switchBgmToMood(mood, forcePlay = false) {
+  const cfg = BGM_TRACKS[mood] || BGM_TRACKS.roadtrip;
+  activeMood = mood;
 
-  bgmTimer = setInterval(() => {
-    if (!sfxEnabled || !bgmStarted) return;
-    const ctx = getAudioCtx();
-    if (!ctx || ctx.state !== "running") return;
+  if (!sfxEnabled || !bgmStarted) return;
 
-    const mNote = track.melody[bgmStep % track.melody.length];
-    const bNote = track.bass[bgmStep % track.bass.length];
-    playBgmNote(ctx, mNote, track.wave, track.vol, track.stepMs / 1000 * 0.92, !!track.warmPad);
-    playBgmNote(ctx, bNote, "sine", track.vol * 0.85, track.stepMs / 1000 * 1.45, !!track.warmPad);
-    bgmStep += 1;
-  }, track.stepMs);
-}
+  if (pendingStartTimer) {
+    clearTimeout(pendingStartTimer);
+    pendingStartTimer = null;
+  }
 
-export function startBgm(mood = "roadtrip") {
-  bgmMood = mood;
-  bgmStarted = true;
   const ctx = getAudioCtx();
   if (ctx && ctx.state === "suspended") {
     ctx.resume().catch(() => {});
   }
-  scheduleBgmLoop();
+
+  const nextPlayer = getOrCreatePlayer(cfg.src);
+
+  // Already playing the same MP3 file: just ensure it's playing at target volume
+  if (activeSrc === cfg.src) {
+    if (forcePlay && nextPlayer.audio.paused) {
+      nextPlayer.audio.play().catch(() => {});
+    }
+    fadePlayerTo(nextPlayer, cfg.vol, 0.5, false);
+    return;
+  }
+
+  const isActionStart = mood === "game" || mood === "pmp" || mood === "jeju";
+  const fadeOutSec = isActionStart ? 0.45 : 1.05;
+  const breathGapMs = isActionStart ? 80 : 350;
+  const fadeInSec = isActionStart ? 0.55 : 1.5;
+
+  const hadPrevious = Boolean(activeSrc && trackPlayers.has(activeSrc));
+  if (hadPrevious) {
+    fadePlayerTo(trackPlayers.get(activeSrc), 0, fadeOutSec, true);
+  }
+
+  activeSrc = cfg.src;
+
+  const startNextTrack = () => {
+    pendingStartTimer = null;
+    if (!sfxEnabled || !bgmStarted || activeSrc !== cfg.src) return;
+    if (nextPlayer.pauseTimer) {
+      clearTimeout(nextPlayer.pauseTimer);
+      nextPlayer.pauseTimer = null;
+    }
+    if (nextPlayer.gainNode && ctx) {
+      const now = ctx.currentTime;
+      nextPlayer.gainNode.gain.cancelScheduledValues(now);
+      nextPlayer.gainNode.gain.setValueAtTime(0.0001, now);
+    } else {
+      nextPlayer.audio.volume = 0;
+    }
+    nextPlayer.audio.play().catch(() => {});
+    fadePlayerTo(nextPlayer, cfg.vol, fadeInSec, false);
+  };
+
+  if (hadPrevious) {
+    // Wait for the previous track to fade out + a brief musical breath so contrasting moods never clash
+    pendingStartTimer = setTimeout(startNextTrack, Math.round(fadeOutSec * 1000) + breathGapMs);
+  } else {
+    startNextTrack();
+  }
+}
+
+export function startBgm(mood = "roadtrip") {
+  bgmStarted = true;
+  switchBgmToMood(mood, true);
 }
 
 export function setBgmMood(mood) {
-  if (bgmMood === mood && bgmTimer) return;
-  bgmMood = mood;
-  bgmStep = 0;
-  if (bgmStarted) scheduleBgmLoop();
+  if (!bgmStarted) {
+    activeMood = mood;
+    return;
+  }
+  switchBgmToMood(mood, false);
+}
+
+export function stopBgm() {
+  bgmStarted = false;
+  if (pendingStartTimer) {
+    clearTimeout(pendingStartTimer);
+    pendingStartTimer = null;
+  }
+  if (activeSrc && trackPlayers.has(activeSrc)) {
+    fadePlayerTo(trackPlayers.get(activeSrc), 0, 0.5, true);
+  }
+  activeSrc = null;
 }
 
 export function toggleSfx() {
@@ -211,7 +197,16 @@ export function toggleSfx() {
   if (sfxEnabled) {
     const ctx = getAudioCtx();
     if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+    if (bgmStarted) switchBgmToMood(activeMood, true);
     playSfx("click");
+  } else {
+    if (pendingStartTimer) {
+      clearTimeout(pendingStartTimer);
+      pendingStartTimer = null;
+    }
+    if (activeSrc && trackPlayers.has(activeSrc)) {
+      fadePlayerTo(trackPlayers.get(activeSrc), 0, 0.25, true);
+    }
   }
   return sfxEnabled;
 }
